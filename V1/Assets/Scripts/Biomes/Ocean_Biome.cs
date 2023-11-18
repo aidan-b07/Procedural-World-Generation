@@ -8,10 +8,15 @@ public class Ocean_Biome : Biome
     float frequency_multiplier = 1f;
     float amplitude_multiplier = 0.5f;
 
-    public override float AdaptVertex(float y_pos) {
-        y_pos -= 1f; // Ensures above sea level
-        y_pos *= amplitude_multiplier; // Flattens
+    public override float AdaptVertex(float y_pos, int x_pos, int z_pos, WorldGeneration worldGen_script) {
+        y_pos = (y_pos * amplitude_multiplier) * worldGen_script.biome_map.getStrengthAtPoint(x_pos, z_pos);
 
         return y_pos;
+    }
+    public override float GetAmplitudeMultiplier() {
+        return amplitude_multiplier;
+    }
+    public override Color getIdColour() {
+        return Color.blue;
     }
 }

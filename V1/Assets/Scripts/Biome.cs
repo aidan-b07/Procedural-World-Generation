@@ -7,6 +7,8 @@ public abstract class Biome
     public string name;
     public float frequency_multiplier;
     public float amplitude_multiplier;
+    public abstract float AdaptVertex(float y_pos, int x_pos, int z_pos, WorldGeneration worldGen_script);
 
-    public abstract float AdaptVertex(float y_pos);
+    public abstract float GetAmplitudeMultiplier();
+    public abstract Color getIdColour();
 }

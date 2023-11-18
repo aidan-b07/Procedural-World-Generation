@@ -69,7 +69,7 @@ public class TerrainChunk : MonoBehaviour
                 float y_pos = calculateNoise(new Vector2(x_pos, z_pos), chunk_offset);
 
                 Biome biome = calculateBiome(new Vector2(x_pos, z_pos), chunk_offset);
-                y_pos = biome.AdaptVertex(y_pos);
+                y_pos = biome.AdaptVertex(y_pos, x + (int) chunk_offset.x, z + (int) chunk_offset.z, worldGen_script);
 
                 height_map[count] = y_pos;
 
@@ -123,12 +123,6 @@ public class TerrainChunk : MonoBehaviour
     }
 
     private Biome calculateBiome(Vector2 point, Vector3 chunk_offset) {
-        float map_val = worldGen_script.biome_map.get_height_at_point(point + new Vector2(chunk_offset.x, chunk_offset.z));
-
-        if (map_val < -.066) {
-            return worldGen_script.biomes.ElementAt(0);
-        } else if (map_val >= -.66 && map_val <= 0.33) {
-            return worldGen_script.biomes.ElementAt(1);
-        } else return worldGen_script.biomes.ElementAt(2);
+       return worldGen_script.biome_map.getBiomeAtPoint(point + new Vector2(chunk_offset.x, chunk_offset.z));
     }
 }

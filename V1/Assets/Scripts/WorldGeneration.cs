@@ -20,7 +20,7 @@ public class WorldGeneration : MonoBehaviour {
     private List<GameObject> chunks = new List<GameObject>();
     public List<NoiseMap> noiseMaps = new List<NoiseMap>();
     public List<Biome> biomes = new List<Biome>();
-    public NoiseMap biome_map;
+    public BiomeMap biome_map;
 
     public Texture2D texture;
     public Color[] texture_pixels;
@@ -39,10 +39,11 @@ public class WorldGeneration : MonoBehaviour {
         noiseMaps.Add(new NoiseMap(FastNoiseLite.NoiseType.Perlin, 0.01f, 1, this, true));
         noiseMaps.Add(new NoiseMap(FastNoiseLite.NoiseType.Value, 0.02f, 2, this, true));
 
-        biome_map = new NoiseMap(FastNoiseLite.NoiseType.Cellular, 0.001f, 0, this, true);
+        biome_map = new BiomeMap(this);
         biomes.Add(new Plains_Biome());
         biomes.Add(new Mountains_Biome());
         biomes.Add(new Ocean_Biome());
+        biome_map.generateTexture();
 
         for(int x = 0; x < map_size; x++) { 
             for(int z = 0; z < map_size; z++) {
