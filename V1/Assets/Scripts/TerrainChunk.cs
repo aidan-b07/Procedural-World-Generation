@@ -69,7 +69,7 @@ public class TerrainChunk : MonoBehaviour
                 float y_pos = calculateNoise(new Vector2(x_pos, z_pos), chunk_offset);
 
                 Biome biome = calculateBiome(new Vector2(x_pos, z_pos), chunk_offset);
-                y_pos = y_pos * biome.amplitude_multiplier;
+                y_pos = biome.AdaptVertex(y_pos);
 
                 height_map[count] = y_pos;
 

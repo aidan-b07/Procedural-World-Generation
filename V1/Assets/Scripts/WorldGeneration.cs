@@ -40,9 +40,9 @@ public class WorldGeneration : MonoBehaviour {
         noiseMaps.Add(new NoiseMap(FastNoiseLite.NoiseType.Value, 0.02f, 2, this, true));
 
         biome_map = new NoiseMap(FastNoiseLite.NoiseType.Cellular, 0.001f, 0, this, true);
-        biomes.Add(new Biome("plains", 1f, 1f));
-        biomes.Add(new Biome("mountains", 2f, 1.5f));
-        biomes.Add(new Biome("ocean", 1f, -2f));
+        biomes.Add(new Plains_Biome());
+        biomes.Add(new Mountains_Biome());
+        biomes.Add(new Ocean_Biome());
 
         for(int x = 0; x < map_size; x++) { 
             for(int z = 0; z < map_size; z++) {
