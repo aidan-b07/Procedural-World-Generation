@@ -502,7 +502,7 @@ MonoBehaviour:
   lod: 1
   max_height: 50
   step_size: 10
-  map_size: 50
+  map_size: 15
   chunk_size: 32
   noiseMaps: []
   biome_map: {fileID: 0}

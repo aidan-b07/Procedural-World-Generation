@@ -6,7 +6,7 @@ public class Plains_Biome : Biome {
 
     string name = "plains";
     float frequency_multiplier = 1f;
-    float amplitude_multiplier = 0.2f;
+    float amplitude_multiplier = 0.1f;
     float offset = 1f;
 
     public override float AdaptVertex(float y_pos, int x_pos, int z_pos, WorldGeneration worldGen_script) {

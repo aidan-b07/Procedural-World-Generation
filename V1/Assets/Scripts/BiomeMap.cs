@@ -22,7 +22,6 @@ public class BiomeMap : MonoBehaviour
 
     public BiomeMap(WorldGeneration worldGen_script) {
         this.worldGen_script = worldGen_script;
-
         generate_map();
     }
 
@@ -57,6 +56,7 @@ public class BiomeMap : MonoBehaviour
 
         //blend(this.noise);
         blendv2(this.biome_noise);
+        //generateTexture();
     }
 
     private void blendv2(FastNoiseLite noise) {
@@ -74,10 +74,20 @@ public class BiomeMap : MonoBehaviour
     public Biome getBiomeAtPoint(int x, int z) {
         float val = this.biome_map[x, z];
 
-        if(val < 0) {
+        int count = 0;
+        while (true) {
+            if(val < (2f * (1f + count) / worldGen_script.biomes.Count) - 1f) {
+                return worldGen_script.biomes.ElementAt(count);
+            }
+            count++;
+        }
+
+        if(val < -.66f) {
             return worldGen_script.biomes.ElementAt(0);
-        } else {
+        } else if (val >= -0.66f && val < 0.33f) {
             return worldGen_script.biomes.ElementAt(1);
+        } else {
+            return worldGen_script.biomes.ElementAt(2);
         }
     }
     public Biome getBiomeAtPoint(Vector2 point) {
@@ -108,6 +118,6 @@ public class BiomeMap : MonoBehaviour
 
         System.IO.File.WriteAllBytes(Application.dataPath + "/Image.png", texture.EncodeToPNG());
 
-        worldGen_script.gameObject.GetComponent<MeshRenderer>().material.mainTexture = (texture);
+        //worldGen_script.gameObject.GetComponent<MeshRenderer>().material.mainTexture = (texture);
     }
 }

@@ -6,10 +6,13 @@ public class Ocean_Biome : Biome
 {
     string name = "plains";
     float frequency_multiplier = 1f;
-    float amplitude_multiplier = 0.5f;
+    float amplitude_multiplier = -0.3f;
+    float offset = -1f;
 
     public override float AdaptVertex(float y_pos, int x_pos, int z_pos, WorldGeneration worldGen_script) {
-        y_pos = (y_pos * amplitude_multiplier) * worldGen_script.biome_map.getStrengthAtPoint(x_pos, z_pos);
+        float strength = worldGen_script.biome_map.getStrengthAtPoint(x_pos, z_pos);
+        y_pos = (y_pos + (y_pos * amplitude_multiplier) * strength) / 2;
+        y_pos += offset * strength;
 
         return y_pos;
     }

@@ -43,14 +43,17 @@ public class WorldGeneration : MonoBehaviour {
         biomes.Add(new Plains_Biome());
         biomes.Add(new Mountains_Biome());
         biomes.Add(new Ocean_Biome());
+        biomes.Add(new Wasteland_Biome());
         biome_map.generateTexture();
 
-        for(int x = 0; x < map_size; x++) { 
+        int chunk_vertex_length = (int)(chunk_size * lod + lod);
+
+        for (int x = 0; x < map_size; x++) { 
             for(int z = 0; z < map_size; z++) {
                 Vector3 offset = new Vector3(x * chunk_size, 0, z * chunk_size);
 
                 GameObject chunk = GameObject.Instantiate(chunk_prefab, offset, chunk_prefab.transform.rotation);
-                chunk.GetComponent<TerrainChunk>().Init(chunk_size, offset, this);
+                chunk.GetComponent<TerrainChunk>().Init(chunk_size, offset, this, chunk_vertex_length);
                 chunk.transform.SetParent(gameObject.transform, true);
                 chunks.Add(chunk);
             }
