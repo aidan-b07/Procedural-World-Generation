@@ -88,6 +88,7 @@ public class FastNoiseLite {
         DefaultOpenSimplex2
     };
 
+    private float domainWarpFrequency = 0.1f;
     private int mSeed = 1337;
     private float mFrequency = 0.01f;
     private NoiseType mNoiseType = NoiseType.OpenSimplex2;
@@ -1884,7 +1885,7 @@ public class FastNoiseLite {
         FNLfloat ys = y;
         TransformDomainWarpCoordinate(ref xs, ref ys);
 
-        DoSingleDomainWarp(seed, amp, freq, xs, ys, ref x, ref y);
+        DoSingleDomainWarp(seed, amp, domainWarpFrequency, xs, ys, ref x, ref y);
     }
 
     private void DomainWarpSingle(ref FNLfloat x, ref FNLfloat y, ref FNLfloat z) {
@@ -1897,7 +1898,7 @@ public class FastNoiseLite {
         FNLfloat zs = z;
         TransformDomainWarpCoordinate(ref xs, ref ys, ref zs);
 
-        DoSingleDomainWarp(seed, amp, freq, xs, ys, zs, ref x, ref y, ref z);
+        DoSingleDomainWarp(seed, amp, domainWarpFrequency, xs, ys, zs, ref x, ref y, ref z);
     }
 
 
@@ -1913,7 +1914,7 @@ public class FastNoiseLite {
             FNLfloat ys = y;
             TransformDomainWarpCoordinate(ref xs, ref ys);
 
-            DoSingleDomainWarp(seed, amp, freq, xs, ys, ref x, ref y);
+            DoSingleDomainWarp(seed, amp, domainWarpFrequency, xs, ys, ref x, ref y);
 
             seed++;
             amp *= mGain;
@@ -1932,7 +1933,7 @@ public class FastNoiseLite {
             FNLfloat zs = z;
             TransformDomainWarpCoordinate(ref xs, ref ys, ref zs);
 
-            DoSingleDomainWarp(seed, amp, freq, xs, ys, zs, ref x, ref y, ref z);
+            DoSingleDomainWarp(seed, amp, domainWarpFrequency, xs, ys, zs, ref x, ref y, ref z);
 
             seed++;
             amp *= mGain;
@@ -1952,7 +1953,7 @@ public class FastNoiseLite {
         float freq = mFrequency;
 
         for (int i = 0; i < mOctaves; i++) {
-            DoSingleDomainWarp(seed, amp, freq, xs, ys, ref x, ref y);
+            DoSingleDomainWarp(seed, amp, domainWarpFrequency, xs, ys, ref x, ref y);
 
             seed++;
             amp *= mGain;
@@ -1971,7 +1972,7 @@ public class FastNoiseLite {
         float freq = mFrequency;
 
         for (int i = 0; i < mOctaves; i++) {
-            DoSingleDomainWarp(seed, amp, freq, xs, ys, zs, ref x, ref y, ref z);
+            DoSingleDomainWarp(seed, amp, domainWarpFrequency, xs, ys, zs, ref x, ref y, ref z);
 
             seed++;
             amp *= mGain;

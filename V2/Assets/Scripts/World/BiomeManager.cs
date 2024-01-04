@@ -21,24 +21,26 @@ public class BiomeManager : MonoBehaviour
     private void loadNoise() {
         biome_noise = new FastNoiseLite();
         biome_noise.SetSeed(WorldGenerator.Instance.seed);
-        biome_noise.SetFrequency(0.0001f); // Decrease by factor of 10
+        biome_noise.SetFrequency(0.0001f);
         biome_noise.SetNoiseType(FastNoiseLite.NoiseType.Cellular);
         biome_noise.SetCellularReturnType(FastNoiseLite.CellularReturnType.CellValue);
         biome_noise.SetCellularDistanceFunction(FastNoiseLite.CellularDistanceFunction.Hybrid);
         biome_noise.SetDomainWarpType(FastNoiseLite.DomainWarpType.OpenSimplex2);
         biome_noise.SetDomainWarpAmp(50);
         biome_noise.SetFractalType(FastNoiseLite.FractalType.DomainWarpProgressive);
+        biome_noise.SetFractalOctaves(10);
        
 
         biome_blend_noise = new FastNoiseLite();
         biome_blend_noise.SetSeed(WorldGenerator.Instance.seed);
-        biome_blend_noise.SetFrequency(0.0001f); //Decrease
+        biome_blend_noise.SetFrequency(0.0001f);
         biome_blend_noise.SetNoiseType(FastNoiseLite.NoiseType.Cellular);
         biome_blend_noise.SetCellularDistanceFunction(FastNoiseLite.CellularDistanceFunction.Hybrid);
         biome_blend_noise.SetCellularReturnType(FastNoiseLite.CellularReturnType.Distance2Div);
         biome_blend_noise.SetDomainWarpType(FastNoiseLite.DomainWarpType.OpenSimplex2);
         biome_blend_noise.SetDomainWarpAmp(50);
         biome_blend_noise.SetFractalType(FastNoiseLite.FractalType.DomainWarpProgressive);
+        biome_blend_noise.SetFractalOctaves(10);
     }
     private void loadBiomes() {
         biomes = new List<Biome> {
