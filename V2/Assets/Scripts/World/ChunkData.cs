@@ -1,0 +1,40 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ChunkData : MonoBehaviour
+{
+    public Vector3 offset;
+    public Vector3[] vertices;
+    public int[] triangles;
+    public Vector2[] uv;
+    public int[] normals;
+    public Biome[,] biomes;
+    public float[,] local_noise;        // Stores the noise calculated excluding the global noise. Useful for textures
+
+    // Texture variables
+    public Dictionary<string, Color[]> texture_data;
+
+    public int lod;
+
+    public ChunkData(Vector3 offset, int lod) {
+        this.offset = offset;
+        this.lod = lod;
+    }
+    public Vector3 getVertexAtLocalPoint(int i, int j) {
+        return vertices[i * WorldGenerator.Instance.chunk_vertex_length + j];
+    }
+
+    public string encodedBiomes() {
+        string s = "";
+
+        for(int i = 0; i < WorldGenerator.Instance.chunk_vertex_length; i++) {
+            for(int j = 0; j < WorldGenerator.Instance.chunk_vertex_length; j++) {
+                s += biomes[i, j].getName().ToCharArray()[0];
+            }
+        }
+
+        return s;
+    }
+}
