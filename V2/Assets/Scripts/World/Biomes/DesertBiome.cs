@@ -5,7 +5,7 @@ using UnityEngine;
 public class DesertBiome : Biome
 {
     private List<NoiseMap> noise;
-    private Color sand_color_1 = new Color(226 / 255f, 192 / 255f, 118 / 255f);
+    private Color32 sand_color_1 = new Color32(226, 192, 118, 255);
 
     public DesertBiome() {
         loadNoise();
@@ -57,11 +57,19 @@ public class DesertBiome : Biome
 
         return val;
     }
-    public override Color getIdColour() {
+    public override Color32 getIdColour() {
         return sand_color_1;
     }
 
-    public override Dictionary<string, Color> calculateTextureAtPoint(float world_y_pos, int pixel_x, int pixel_y) {
+    public override Dictionary<string, Color32> calculateTextureAtPoint(Vector3 world_pos, int pixel_x, int pixel_y, Vector3 normal) {
+        // Blend with strength
+        float blend_strength = WorldGenerator.Instance.biome_manager.getBlendStrengthAtPoint(world_pos.x, world_pos.z);
+        if (blend_strength < 1f) {
+            return TextureReference.Instance.lerpTexture(TextureReference.Instance.grass_plains_container.getTextureAtPoint(pixel_x, pixel_y),
+                TextureReference.Instance.sand_desert_container.getTextureAtPoint(pixel_x, pixel_y),
+                blend_strength);
+        }
+
         return getTextureContainer().getTextureAtPoint(pixel_x, pixel_y);
     }
     public override TextureContainer getTextureContainer() {

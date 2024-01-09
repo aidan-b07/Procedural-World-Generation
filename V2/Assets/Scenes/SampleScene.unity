@@ -123,6 +123,111 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &554443471
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 554443475}
+  - component: {fileID: 554443474}
+  - component: {fileID: 554443473}
+  - component: {fileID: 554443472}
+  m_Layer: 0
+  m_Name: Cube
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!65 &554443472
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554443471}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &554443473
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554443471}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 1cecf7d698e35704094d69160fe2e2f3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &554443474
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554443471}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &554443475
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554443471}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4901.1665, y: 654.63574, z: 3440.9253}
+  m_LocalScale: {x: 100, y: 100, z: 100}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &566799282
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -141,11 +246,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7982713228639938607, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: speed
-      value: 100
+      value: 294.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7982713228639938607, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
+      propertyPath: gravity
+      value: -58.6
       objectReference: {fileID: 0}
     - target: {fileID: 7982713228639938607, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: jumpHeight
-      value: 100
+      value: 187.6
       objectReference: {fileID: 0}
     - target: {fileID: 8391435467971612056, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: m_LocalPosition.x
@@ -424,11 +533,15 @@ MonoBehaviour:
   chunk_vertex_length: 64
   chunk_vertex_count: 0
   chunk_triangle_count: 0
-  chunk_step_size: 10
+  chunk_step_size: 25
+  chunk_texture_size: 0
+  chunk_texture_size_squared: 0
+  CHUNK_POS_OFFSET_CONST: 0
+  loaded_chunks: []
   lod: 2
-  map_size: 20
+  map_size: 10
   global_noise_maps: []
-  seed: 6737077
+  seed: 6373125
   biome_manager: {fileID: 0}
 --- !u!4 &1505178499
 Transform:
@@ -453,3 +566,4 @@ SceneRoots:
   - {fileID: 566799282}
   - {fileID: 1505178499}
   - {fileID: 583281299}
+  - {fileID: 554443475}

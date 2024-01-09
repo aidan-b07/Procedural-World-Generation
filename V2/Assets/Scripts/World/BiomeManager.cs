@@ -20,6 +20,7 @@ public class BiomeManager : MonoBehaviour
 
     private void loadNoise() {
         biome_noise = new FastNoiseLite();
+        //biome_noise.SetSeed(10);
         biome_noise.SetSeed(WorldGenerator.Instance.seed);
         biome_noise.SetFrequency(0.0001f);
         biome_noise.SetNoiseType(FastNoiseLite.NoiseType.Cellular);
@@ -33,6 +34,7 @@ public class BiomeManager : MonoBehaviour
 
         biome_blend_noise = new FastNoiseLite();
         biome_blend_noise.SetSeed(WorldGenerator.Instance.seed);
+        //biome_blend_noise.SetSeed(10);
         biome_blend_noise.SetFrequency(0.0001f);
         biome_blend_noise.SetNoiseType(FastNoiseLite.NoiseType.Cellular);
         biome_blend_noise.SetCellularDistanceFunction(FastNoiseLite.CellularDistanceFunction.Hybrid);
@@ -46,8 +48,8 @@ public class BiomeManager : MonoBehaviour
         biomes = new List<Biome> {
             new PlainsBiome(),
             new MountainsBiome(),
-            new DesertBiome()
-            //new LakeBiome()
+            new DesertBiome(),
+            new LakeBiome()
         };
     }
     public Biome getBiomeAtPoint(float x, float z) {

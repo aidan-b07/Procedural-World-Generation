@@ -4,6 +4,8 @@ using Unity.VisualScripting;
 using UnityEngine;
 using System.Threading;
 using System;
+using Unity.Jobs;
+using System.Linq;
 
 public class Chunk : MonoBehaviour
 {
@@ -25,6 +27,7 @@ public class Chunk : MonoBehaviour
         calculateVertices();
         calculateTriangles();
         calculateUv();
+        calculateNormals();
         calculateTextureV3();
         applyMesh();
 
@@ -53,7 +56,7 @@ public class Chunk : MonoBehaviour
                 float z_global = z + data.offset.z;
 
                 // Local y position
-                float y = applyGlobalNoise(x, z);
+                float y = applyGlobalNoise(x_global, z_global);
 
                 // Get biome at position + apply noise
                 Biome biome = WorldGenerator.Instance.biome_manager.getBiomeAtPoint(x_global, z_global);
@@ -144,7 +147,8 @@ public class Chunk : MonoBehaviour
         #region TimeLog
         TimeLogger.Instance.textureTimer.startTimer();
         #endregion
- 
+
+        /*
         // If all vertex lengths have max blend, use same material
         if(checkEdgeStrength()) {
             this.biomeMaterial = data.biomes[0, 0].getTextureContainer().material;
@@ -155,14 +159,12 @@ public class Chunk : MonoBehaviour
 
             return;
         }
+        */
 
         // If not, do this
 
         // Get prodominant biome
-        getBiomeCount();
-
-        int size = WorldGenerator.Instance.chunk_vertex_length * TextureReference.pixels_per_vertex;
-        int sizeSq = size * size;
+        GetBiomeCount();
 
         Dictionary<string, Color[]> texture_pixels = new Dictionary<string, Color[]>();//= prodominantMaterial.map_values;
                
@@ -171,35 +173,38 @@ public class Chunk : MonoBehaviour
                 // texture.SetPixel(i, j, data.biomes[i, j].calculateTextureAtPoint(data.local_noise[i, j]));
 
                 Biome biome = data.biomes[i, j];
-                //if (biome.getName().Equals(prodominantBiome)) continue;
-                float y_position = data.vertices[i + j * WorldGenerator.Instance.chunk_vertex_length].y;
+                // if (biome.getName().Equals(prodominantBiome)) continue;
+                Vector3 world_position = data.vertices[i * WorldGenerator.Instance.chunk_vertex_length + j] + data.offset;
+                Vector3 normal = data.normals[i * WorldGenerator.Instance.chunk_vertex_length + j];
+
+                int base_pixel_x = i * TextureReference.pixels_per_vertex;
+                int base_pixel_y = j * TextureReference.pixels_per_vertex;
 
                 for(int k = 0; k < TextureReference.pixels_per_vertex; k++) {
                     for(int l = 0; l < TextureReference.pixels_per_vertex; l++) {
-                        int pixel_x = i * TextureReference.pixels_per_vertex + k;
-                        int pixel_y = j * TextureReference.pixels_per_vertex + l;
+                        int pixel_x = base_pixel_x + k;
+                        int pixel_y = base_pixel_y + l;
+                        
 
                         #region TimeLog
                         TimeLogger.Instance.textureTimer_calculation.startTimer();
                         #endregion
 
+                        // Runlength encode biomes?
+
                         // Get a pixel for each map
-                        Dictionary<string, Color> texture_data = biome.calculateTextureAtPoint(y_position, pixel_x, pixel_y);
+                        Dictionary<string, Color32> texture_data = biome.calculateTextureAtPoint(world_position, pixel_x, pixel_y, normal);
 
                         // For each map
                         foreach (string texture_name in texture_data.Keys) {
 
                             // If the final material map doesn't already contain the texture type
                             if(!texture_pixels.ContainsKey(texture_name)) {
-                                texture_pixels.Add(texture_name, new Color[sizeSq]);
+                                texture_pixels.Add(texture_name, new Color[WorldGenerator.Instance.chunk_texture_size_squared]);
                             }
 
-                            // Get the current state of the map
-                            Color[] current_texture_pixels = texture_pixels[texture_name];
-                            // Add new pixel
-                            current_texture_pixels[pixel_x + pixel_y * size] = texture_data[texture_name];
+                            texture_pixels[texture_name][pixel_x + pixel_y * WorldGenerator.Instance.chunk_texture_size] = texture_data[texture_name];
 
-                            texture_pixels[texture_name] = current_texture_pixels;
                         }
                         #region TimeLog
                         TimeLogger.Instance.textureTimer_calculation.stopTimer();
@@ -320,6 +325,39 @@ public class Chunk : MonoBehaviour
         this.prodominantMaterial = WorldGenerator.Instance.biome_manager.getBiomeFromName(current_max).getTextureContainer();
     }
 
+    #region Get Biome Count
+    private void GetBiomeCount() {
+        Dictionary<string, int> count = new Dictionary<string, int>();
+
+        CountBiomesInRow(0, count);
+        CountBiomesInRow(WorldGenerator.Instance.chunk_vertex_length - 1, count);
+
+        CountBiomesInColumn(0, count);
+        CountBiomesInColumn(WorldGenerator.Instance.chunk_vertex_length - 1, count);
+
+        this.prodominantBiome = FindDominantBiome(count);
+        this.prodominantMaterial = WorldGenerator.Instance.biome_manager.getBiomeFromName(this.prodominantBiome).getTextureContainer();
+    }
+    private void CountBiomesInRow(int row, Dictionary<string, int> count) {
+        for (int i = 0; i < WorldGenerator.Instance.chunk_vertex_length; i++) {
+            IncrementBiomeCount(data.biomes[i, row], count);
+        }
+    }
+    private void CountBiomesInColumn(int column, Dictionary<string, int> count) {
+        for (int j = 1; j < WorldGenerator.Instance.chunk_vertex_length - 1; j++) {
+            IncrementBiomeCount(data.biomes[column, j], count);
+        }
+    }
+    private void IncrementBiomeCount(Biome biome, Dictionary<string, int> count) {
+        string biomeName = biome.getName();
+        count.TryGetValue(biomeName, out int currentCount);
+        count[biomeName] = currentCount + 1;
+    }
+    private string FindDominantBiome(Dictionary<string, int> count) {
+        return count.OrderByDescending(pair => pair.Value).First().Key;
+    }
+    #endregion
+
     private void applyMesh() {
         GameObject chunk = new GameObject("chunk", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
         chunk.transform.position = data.offset;
@@ -332,7 +370,7 @@ public class Chunk : MonoBehaviour
         meshFilter.mesh.vertices = data.vertices;
         meshFilter.mesh.triangles = data.triangles;
         meshFilter.mesh.uv = data.uv;
-        meshFilter.mesh.RecalculateNormals();
+        meshFilter.mesh.normals = data.normals;
 
         meshRenderer.material.DisableKeyword("_EMISSION");
         meshRenderer.material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
@@ -340,7 +378,6 @@ public class Chunk : MonoBehaviour
 
         // If texture had to be calculated
         if (biomeMaterial == null) {
-            Debug.Log(data.encodedBiomes());
 
             foreach(string texture_name in data.texture_data.Keys) {
                 int length = TextureReference.Instance.pixels_per_length;
@@ -352,7 +389,17 @@ public class Chunk : MonoBehaviour
                 meshRenderer.material.SetTexture(texture_name, texture);
             }
         } else {
-            meshRenderer.material = biomeMaterial;
+            foreach (string texture_name in data.texture_data.Keys) {
+                int length = TextureReference.Instance.pixels_per_length;
+
+                Texture2D texture = new Texture2D(length, length);
+                texture.SetPixels(data.texture_data[texture_name]);
+                texture.Apply();
+
+                meshRenderer.material.SetTexture(texture_name, texture);
+            }
+
+            // meshRenderer.material = biomeMaterial;
         }
         meshCollider.convex = true;
         meshCollider.sharedMesh = meshFilter.sharedMesh;
@@ -362,9 +409,35 @@ public class Chunk : MonoBehaviour
         float total = 0;
 
         foreach(NoiseMap map in WorldGenerator.Instance.global_noise_maps) {
-            total += map.getNoiseAtPosition(data.offset.x + x, data.offset.z + z);
+            total += map.getNoiseAtPosition(x, z);
         }
 
         return total;
+    }
+    private void calculateNormals() {
+        Vector3[] normals = new Vector3[data.vertices.Length];
+
+        // Calculate face normals
+        for (int i = 0; i < data.triangles.Length; i += 3) {
+            int vertIndexA = data.triangles[i];
+            int vertIndexB = data.triangles[i + 1];
+            int vertIndexC = data.triangles[i + 2];
+
+            Vector3 sideAB = data.vertices[vertIndexB] - data.vertices[vertIndexA];
+            Vector3 sideAC = data.vertices[vertIndexC] - data.vertices[vertIndexA];
+
+            Vector3 faceNormal = Vector3.Cross(sideAB, sideAC).normalized;
+
+            normals[vertIndexA] += faceNormal;
+            normals[vertIndexB] += faceNormal;
+            normals[vertIndexC] += faceNormal;
+        }
+
+        // Normalize vertex normals
+        for (int i = 0; i < normals.Length; i++) {
+            normals[i] = normals[i].normalized;
+        }
+
+        data.normals = normals;
     }
 }

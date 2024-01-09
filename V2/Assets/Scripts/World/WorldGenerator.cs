@@ -11,6 +11,10 @@ public class WorldGenerator : MonoBehaviour
     public int chunk_vertex_count;                      // Total number of vertices in one chunk
     public int chunk_triangle_count;                    // Total number of triangles in one chunk
     public int chunk_step_size = 10;                    // The amount of world space between vertices
+    public int chunk_texture_size;                      // The amount of pixels for the texture per chunk
+    public int chunk_texture_size_squared;
+    public int CHUNK_POS_OFFSET_CONST;                  // CONST * OFFSET = WORLDPOS
+    public List<Chunk> loaded_chunks;                   // Stores all loaded chunks
     [Range(1,6)]
     public int lod = 6;                                 // Amount of vertices skipped on calculation
     public int map_size = 10;                           // [TEMPORARY] Number of chunks along one length of the map
@@ -19,6 +23,10 @@ public class WorldGenerator : MonoBehaviour
     
     public BiomeManager biome_manager;
 
+    // When doing range LOD
+    // Use higher and higher step values
+    // And use exponential multiplier to make them taller
+    // So far away lands will be raised up and "hide" the edge of the map
 
     void Awake() {
         initialiseScript();
@@ -32,6 +40,11 @@ public class WorldGenerator : MonoBehaviour
 
         // Load TextureReference class before map loading
         new TextureReference();
+
+        this.chunk_texture_size = WorldGenerator.Instance.chunk_vertex_length * TextureReference.pixels_per_vertex;
+        this.chunk_texture_size_squared = chunk_texture_size * chunk_texture_size;
+
+        this.CHUNK_POS_OFFSET_CONST = (chunk_vertex_length - 1) * chunk_step_size;
 
         loadNoiseMaps();
         biome_manager = new BiomeManager();
@@ -48,11 +61,12 @@ public class WorldGenerator : MonoBehaviour
         }
     }
     private void loadMap() {
-        for (int x = 0; x < map_size; x++) {
-            for(int z = 0; z < map_size; z++) {
-                Vector3 chunk_offset = new Vector3(x * (chunk_vertex_length - 1) * chunk_step_size, 0, z * (chunk_vertex_length - 1) * chunk_step_size);
+        for (int x = -map_size; x < map_size; x++) {
+            for(int z = -map_size; z < map_size; z++) {
+                int[] vals = getOffsetFromIndex(x, z);
+                Vector3 chunk_offset = new Vector3(vals[0], 0, vals[1]);
 
-                new Chunk(chunk_offset, lod);
+                loaded_chunks.Add(new Chunk(chunk_offset, lod));
             }
         }
 
@@ -63,6 +77,25 @@ public class WorldGenerator : MonoBehaviour
         TimeLogger.Instance.textureTimer_calculation.printMessage();
         TimeLogger.Instance.textureTimer_data.printMessage();
     }
+
+    // Get the world offset position from the offset index
+    public int[] getOffsetFromIndex(int x, int z) {
+        int[] vals = new int[2];
+        vals[0] = x * CHUNK_POS_OFFSET_CONST;
+        vals[1] = z * CHUNK_POS_OFFSET_CONST;
+
+        return vals;
+    }
+    // Get the offset index from the world position
+    public int[] getIndexFromOffset(Vector3 position) {
+        int[] vals = new int[2];
+
+        vals[0] = Mathf.FloorToInt(position.x / CHUNK_POS_OFFSET_CONST);
+        vals[1] = Mathf.FloorToInt(position.z / CHUNK_POS_OFFSET_CONST);
+
+        return vals;
+    }
+
     private void loadNoiseMaps() {
         if (seed != null || seed == -1) {
             this.seed = Random.RandomRange(0, 9999999); //7448041
@@ -76,5 +109,11 @@ public class WorldGenerator : MonoBehaviour
         global_noise_maps.Add(two);
         global_noise_maps.Add(three);
     }
-    
+
+    // Unloads a row of chunks
+    private void unloadChunkRow(int[] chunk_offset) {
+        foreach(Chunk chunk in loaded_chunks) {
+            
+        }
+    }
 }

@@ -7,7 +7,7 @@ public abstract class Biome
     public abstract string getName();
     public abstract void loadNoise();
     public abstract float calculateNoiseAtPoint(float x, float z);
-    public abstract Dictionary<string, Color> calculateTextureAtPoint(float world_y_pos, int pixel_x, int pixel_y);
-    public abstract Color getIdColour();
+    public abstract Dictionary<string, Color32> calculateTextureAtPoint(Vector3 world_pos, int pixel_x, int pixel_y, Vector3 normal);
+    public abstract Color32 getIdColour();
     public abstract TextureContainer getTextureContainer();
 }

@@ -9,7 +9,7 @@ public class ChunkData : MonoBehaviour
     public Vector3[] vertices;
     public int[] triangles;
     public Vector2[] uv;
-    public int[] normals;
+    public Vector3[] normals;
     public Biome[,] biomes;
     public float[,] local_noise;        // Stores the noise calculated excluding the global noise. Useful for textures
 
