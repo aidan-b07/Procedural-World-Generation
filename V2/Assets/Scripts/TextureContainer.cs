@@ -14,11 +14,6 @@ public class TextureContainer : MonoBehaviour
 
         loadMaterialData();
     }
-    public TextureContainer(string path_to_material) {
-        this.material = Resources.Load("Materials/stone_material") as Material;
-
-        loadMaterialData();
-    }
 
     // Load the maps into a dict
     private void loadMaterialData() {

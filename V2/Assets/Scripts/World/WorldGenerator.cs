@@ -1,24 +1,28 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class WorldGenerator : MonoBehaviour
 {
     public static WorldGenerator Instance;
 
     // World Variables
-    public int chunk_vertex_length = 64;                // Number of vertices along one length of a chunk 
+    public int chunk_vertex_length = 64;                // Number of vertices along one length of a chunk
     public int chunk_vertex_count;                      // Total number of vertices in one chunk
     public int chunk_triangle_count;                    // Total number of triangles in one chunk
     public int chunk_step_size = 10;                    // The amount of world space between vertices
-    public int chunk_texture_size;                      // The amount of pixels for the texture per chunk
-    public int chunk_texture_size_squared;
-    public int CHUNK_POS_OFFSET_CONST;                  // CONST * OFFSET = WORLDPOS
-    public List<Chunk> loaded_chunks;                   // Stores all loaded chunks
+    [HideInInspector] public int chunk_texture_size;                      // The amount of pixels for the texture per chunk
+    [HideInInspector] public int chunk_texture_size_squared;
+    [HideInInspector] public int CHUNK_POS_OFFSET_CONST;                  // CONST * OFFSET = WORLDPOS
+    [HideInInspector] public int CHUNK_POS_OFFSET_CONST_ABS;              // 
+    [HideInInspector] public List<Chunk> loaded_chunks;                   // Stores all loaded chunks
     [Range(1,6)]
     public int lod = 6;                                 // Amount of vertices skipped on calculation
     public int map_size = 10;                           // [TEMPORARY] Number of chunks along one length of the map
-    public List<NoiseMap> global_noise_maps;            // Stores the Noise Maps that should be always be applied
+    [HideInInspector] public List<NoiseMap> global_noise_maps;            // Stores the Noise Maps that should be always be applied
     public int seed;
     
     public BiomeManager biome_manager;
@@ -45,6 +49,9 @@ public class WorldGenerator : MonoBehaviour
         this.chunk_texture_size_squared = chunk_texture_size * chunk_texture_size;
 
         this.CHUNK_POS_OFFSET_CONST = (chunk_vertex_length - 1) * chunk_step_size;
+        this.CHUNK_POS_OFFSET_CONST_ABS = (chunk_vertex_length * chunk_step_size);
+
+        new PoissonDiskSampling(CHUNK_POS_OFFSET_CONST);
 
         loadNoiseMaps();
         biome_manager = new BiomeManager();
@@ -103,11 +110,14 @@ public class WorldGenerator : MonoBehaviour
         NoiseMap one = new NoiseMap(FastNoiseLite.NoiseType.ValueCubic, 500f, 0.0005f);
         NoiseMap two = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 100f, 0.001f);
         NoiseMap three = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 10f, 0.005f);
+        NoiseMap four = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 4000f, 0.00005f);
+        //four.setAbsolute(true);
         
 
         global_noise_maps.Add(one);
         global_noise_maps.Add(two);
         global_noise_maps.Add(three);
+        //global_noise_maps.Add(four);
     }
 
     // Unloads a row of chunks

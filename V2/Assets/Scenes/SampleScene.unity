@@ -223,7 +223,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 4901.1665, y: 654.63574, z: 3440.9253}
-  m_LocalScale: {x: 100, y: 100, z: 100}
+  m_LocalScale: {x: 1280, y: 1000, z: 1280}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -258,15 +258,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8391435467971612056, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 262.03195
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8391435467971612056, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 408.15125
+      value: 1000
       objectReference: {fileID: 0}
     - target: {fileID: 8391435467971612056, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 200
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8391435467971612056, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: m_LocalRotation.w
@@ -299,7 +299,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3860567140160984682, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 968247821}
   m_SourcePrefab: {fileID: 100100000, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
 --- !u!1 &583281295
 GameObject:
@@ -401,7 +404,7 @@ Transform:
   m_GameObject: {fileID: 583281295}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 25000, y: -250, z: 25000}
+  m_LocalPosition: {x: 0, y: -250, z: 0}
   m_LocalScale: {x: 5000, y: 1, z: 5000}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -501,6 +504,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!1 &968247817 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3860567140160984682, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
+  m_PrefabInstance: {fileID: 566799282}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &968247821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 968247817}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a67c7cac053f9a94eb513be0d8adcbcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  worldGenerator: {fileID: 1505178498}
+  cube: {fileID: 554443471}
 --- !u!1 &1505178497
 GameObject:
   m_ObjectHideFlags: 0
@@ -533,15 +555,16 @@ MonoBehaviour:
   chunk_vertex_length: 64
   chunk_vertex_count: 0
   chunk_triangle_count: 0
-  chunk_step_size: 25
+  chunk_step_size: 30
   chunk_texture_size: 0
   chunk_texture_size_squared: 0
   CHUNK_POS_OFFSET_CONST: 0
+  CHUNK_POS_OFFSET_CONST_ABS: 0
   loaded_chunks: []
   lod: 2
-  map_size: 10
+  map_size: 12
   global_noise_maps: []
-  seed: 6373125
+  seed: -1
   biome_manager: {fileID: 0}
 --- !u!4 &1505178499
 Transform:

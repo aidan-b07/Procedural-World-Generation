@@ -49,7 +49,9 @@ public class BiomeManager : MonoBehaviour
             new PlainsBiome(),
             new MountainsBiome(),
             new DesertBiome(),
-            new LakeBiome()
+            new LakeBiome(),
+            new ExtremeMountainsBiome(),
+            new JungleBiome(),
         };
     }
     public Biome getBiomeAtPoint(float x, float z) {

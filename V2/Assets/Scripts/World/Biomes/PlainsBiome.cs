@@ -4,8 +4,11 @@ using UnityEngine;
 
 public class PlainsBiome : Biome
 {
+    private GameObject[] structures;
+
     public PlainsBiome() {
         loadNoise();
+        this.structures = loadStructures("Biomes/Plains/Structures");
     }
     public override string getName() {
         return "plains";
@@ -26,5 +29,11 @@ public class PlainsBiome : Biome
     }
     public override TextureContainer getTextureContainer() {
         return TextureReference.Instance.grass_plains_container;
+    }
+    public override GameObject getRandomStructure() {
+        return structures[Random.RandomRange(0, structures.Length - 1)];
+    }
+    public override float getStructureRadius() {
+        return 200;
     }
 }

@@ -61,8 +61,6 @@ public class MountainsBiome : Biome
         
         return val;
     }
-
-
     public override Dictionary<string, Color32> calculateTextureAtPoint(Vector3 world_pos, int pixel_x, int pixel_y, Vector3 normal) {
 
         //return new Dictionary<string, Color> { { "_MainTex", Color.Lerp(Color.red, Color.blue, Vector3.Angle(Vector3.up, normal) / 360f) } };
@@ -72,6 +70,7 @@ public class MountainsBiome : Biome
 
 
         // For snow
+        // TODO: Integrate strength such that its dependent on height and strenght
         if (angle < 100f) {
             if (world_pos.y > 1800) {
                 return TextureReference.Instance.snow_container.getTextureAtPoint(pixel_x, pixel_y);
@@ -103,5 +102,11 @@ public class MountainsBiome : Biome
     }
     public override TextureContainer getTextureContainer() {
         return TextureReference.Instance.stone_container;
+    }
+    public override GameObject getRandomStructure() {
+        return null;
+    }
+    public override float getStructureRadius() {
+        return 200;
     }
 }

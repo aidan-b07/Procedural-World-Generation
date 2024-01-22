@@ -6,9 +6,11 @@ public class DesertBiome : Biome
 {
     private List<NoiseMap> noise;
     private Color32 sand_color_1 = new Color32(226, 192, 118, 255);
+    private GameObject[] structures;
 
     public DesertBiome() {
         loadNoise();
+        this.structures = loadStructures("Biomes/Desert/Structures");
     }
     public override string getName() {
         return "desert";
@@ -74,5 +76,11 @@ public class DesertBiome : Biome
     }
     public override TextureContainer getTextureContainer() {
         return TextureReference.Instance.sand_desert_container;
+    }
+    public override GameObject getRandomStructure() {
+        return structures[Random.RandomRange(0, structures.Length - 1)];
+    }
+    public override float getStructureRadius() {
+        return 200;
     }
 }

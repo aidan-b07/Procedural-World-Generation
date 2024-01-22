@@ -6,13 +6,14 @@ using UnityEngine.UIElements;
 public class TextureReference : MonoBehaviour
 {
     public static TextureReference Instance;
-    public const int pixels_per_vertex = 10;
+    public const int pixels_per_vertex = 5;
     public int pixels_per_length;
 
     public TextureContainer stone_container;
     public TextureContainer sand_desert_container;
     public TextureContainer grass_plains_container;
     public TextureContainer snow_container;
+    public TextureContainer dirt_container;
 
     public List<string> map_names;
     public Dictionary<string, Color32> default_values;
@@ -53,6 +54,7 @@ this.map_names = new List<string>() { "_MainTex" };//{ "_BumpMap", "_MetallicGlo
         this.sand_desert_container = new TextureContainer(Resources.Load("Materials/sand_desert_material") as Material);
         this.grass_plains_container = new TextureContainer(Resources.Load("Materials/grass_plains_material") as Material);
         this.snow_container = new TextureContainer(Resources.Load("Materials/snow") as Material);
+        this.dirt_container = new TextureContainer(Resources.Load("Materials/dirt_material") as Material);
     }
 
     public Dictionary<string, Color32> lerpTexture(Dictionary<string, Color32> texture_1, Dictionary<string, Color32> texture_2, float texture_1_amount) {

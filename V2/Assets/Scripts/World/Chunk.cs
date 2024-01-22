@@ -9,6 +9,8 @@ using System.Linq;
 
 public class Chunk : MonoBehaviour
 {
+    public GameObject chunk;
+
     public ChunkData data;
     public MeshFilter meshFilter;
     public MeshCollider meshCollider;
@@ -17,6 +19,8 @@ public class Chunk : MonoBehaviour
     private Material biomeMaterial = null;
     private string prodominantBiome;
     private TextureContainer prodominantMaterial;
+
+    private List<NoiseMap> structureNoise;
 
     public Chunk(Vector3 offset, int lod) {
         data = new ChunkData(offset, lod);
@@ -31,7 +35,8 @@ public class Chunk : MonoBehaviour
         calculateTextureV3();
         applyMesh();
 
-
+        loadStructureNoise();
+        loadStructures();
     }
 
     private void calculateVertices() {
@@ -107,12 +112,12 @@ public class Chunk : MonoBehaviour
                  */ 
 
                 triangles[count] = baseIndex;
-                triangles[count + 1] = baseIndex + 1;
-                triangles[count + 2] = baseIndex + WorldGenerator.Instance.chunk_vertex_length;
+                triangles[count + 1] = triangles[count + 3] = baseIndex + 1;
+                triangles[count + 2] = triangles[count + 5] = baseIndex + WorldGenerator.Instance.chunk_vertex_length;
 
-                triangles[count + 3] = baseIndex + 1;
+                // triangles[count + 3] = baseIndex + 1;
                 triangles[count + 4] = baseIndex + 1 + WorldGenerator.Instance.chunk_vertex_length;
-                triangles[count + 5] = baseIndex + WorldGenerator.Instance.chunk_vertex_length;
+                // triangles[count + 5] = baseIndex + WorldGenerator.Instance.chunk_vertex_length;
 
                 count += 6;
             }
@@ -133,7 +138,7 @@ public class Chunk : MonoBehaviour
 
         int count = 0;
         foreach(Vector3 v in data.vertices) {
-            uv[count] = new Vector2((float) (v.x / (WorldGenerator.Instance.chunk_vertex_length * WorldGenerator.Instance.chunk_step_size)), (float)(v.z / (WorldGenerator.Instance.chunk_vertex_length * WorldGenerator.Instance.chunk_step_size)));
+            uv[count] = new Vector2((float) (v.x / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST_ABS), (float)(v.z / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST_ABS));
             count++;
         }
 
@@ -167,7 +172,7 @@ public class Chunk : MonoBehaviour
         GetBiomeCount();
 
         Dictionary<string, Color[]> texture_pixels = new Dictionary<string, Color[]>();//= prodominantMaterial.map_values;
-               
+
         for (int i = 0; i < WorldGenerator.Instance.chunk_vertex_length; i++) {
             for (int j = 0; j < WorldGenerator.Instance.chunk_vertex_length; j++) {
                 // texture.SetPixel(i, j, data.biomes[i, j].calculateTextureAtPoint(data.local_noise[i, j]));
@@ -359,7 +364,7 @@ public class Chunk : MonoBehaviour
     #endregion
 
     private void applyMesh() {
-        GameObject chunk = new GameObject("chunk", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+        this.chunk = new GameObject("chunk", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
         chunk.transform.position = data.offset;
         this.meshFilter = chunk.GetComponent<MeshFilter>();
         this.meshCollider = chunk.GetComponent<MeshCollider>();
@@ -375,6 +380,8 @@ public class Chunk : MonoBehaviour
         meshRenderer.material.DisableKeyword("_EMISSION");
         meshRenderer.material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
         meshRenderer.material.SetColor("_EmissionColor", Color.black);
+        meshRenderer.material.SetFloat("_Glossiness", 0f);
+        meshRenderer.material.SetFloat("_GlossMapScale", 0f);
 
         // If texture had to be calculated
         if (biomeMaterial == null) {
@@ -401,9 +408,11 @@ public class Chunk : MonoBehaviour
 
             // meshRenderer.material = biomeMaterial;
         }
-        meshCollider.convex = true;
-        meshCollider.sharedMesh = meshFilter.sharedMesh;
-        meshCollider.sharedMesh.RecalculateBounds();
+        meshCollider.convex = false;
+meshCollider.sharedMesh = meshFilter.sharedMesh;
+        meshCollider.sharedMesh.RecalculateNormals();
+        //meshCollider.sharedMesh.RecalculateBounds();
+        
     }
     private float applyGlobalNoise(float x, float z) {
         float total = 0;
@@ -440,4 +449,66 @@ public class Chunk : MonoBehaviour
 
         data.normals = normals;
     }
+    
+    private void loadStructureNoise() {
+        structureNoise = new List<NoiseMap>();
+
+        NoiseMap one = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, 0.0005f);
+        one.setAbsolute(true);
+
+        NoiseMap two = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, 0.001f);
+        two.setAbsolute(true);
+
+        structureNoise.Add(one);
+        structureNoise.Add(two);
+    }
+    private void loadStructures() {
+        List<Vector2> points = new PoissonDiskSampling(WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, WorldGenerator.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()).Sample();
+
+
+        List<SamplePoint> samples = new List<SamplePoint>();
+
+        foreach(Vector2 p in points) {
+            Vector3 world_pos = data.offset + new Vector3(p.x, 1000, p.y);
+
+            // Filter out if too close to biome boundary
+            float blend_strength = WorldGenerator.Instance.biome_manager.getBlendStrengthAtPoint(world_pos.x, world_pos.z);
+            if (blend_strength < 0.75f) continue;
+            //if (getStructureNoiseAtPoint(world_pos) < 0.5f) continue;
+
+            RaycastHit hit;
+            if(Physics.Raycast(world_pos, Vector3.down, out hit)) {
+                samples.Add(new SamplePoint(hit.point, p, data.biomes, this));
+            }
+        }
+
+        foreach(SamplePoint sample in samples) {
+            sample.placeObject(this);
+        }
+    }
+    private float getStructureNoiseAtPoint(Vector3 world_pos) {
+        float val = 0;
+        
+        foreach(NoiseMap map in structureNoise) {
+            val += map.getNoiseAtPosition(world_pos.x, world_pos.z);
+        }
+
+        val /= (float) structureNoise.Count;
+
+        return val;
+    }
 }
+
+/*
+ * For biome blending we could just take the adjacent 10 values for biomes and blend based on that...
+ * So:
+ *         X
+ *         X
+ *         X
+ *         X
+ * X X X X O X X X X
+ *         X
+ *         X
+ *         X
+ *         X
+ */
