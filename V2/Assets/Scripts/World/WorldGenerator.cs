@@ -55,7 +55,7 @@ public class WorldGenerator : MonoBehaviour
 
         loadNoiseMaps();
         biome_manager = new BiomeManager();
-        loadMap();
+        //loadMap();
     }
 
     private void initialiseScript() {
@@ -73,7 +73,7 @@ public class WorldGenerator : MonoBehaviour
                 int[] vals = getOffsetFromIndex(x, z);
                 Vector3 chunk_offset = new Vector3(vals[0], 0, vals[1]);
 
-                loaded_chunks.Add(new Chunk(chunk_offset, lod));
+                // ADD BNACK loaded_chunks.Add(new Chunk(chunk_offset, lod));
             }
         }
 
@@ -83,6 +83,9 @@ public class WorldGenerator : MonoBehaviour
         TimeLogger.Instance.textureTimer.printMessage();
         TimeLogger.Instance.textureTimer_calculation.printMessage();
         TimeLogger.Instance.textureTimer_data.printMessage();
+        TimeLogger.Instance.blendNoiseTimer.printMessage();
+        TimeLogger.Instance.blendNoiseTimer_biome.printMessage();
+        TimeLogger.Instance.blendNoiseTimer_iteration.printMessage();
     }
 
     // Get the world offset position from the offset index
@@ -120,10 +123,4 @@ public class WorldGenerator : MonoBehaviour
         //global_noise_maps.Add(four);
     }
 
-    // Unloads a row of chunks
-    private void unloadChunkRow(int[] chunk_offset) {
-        foreach(Chunk chunk in loaded_chunks) {
-            
-        }
-    }
 }

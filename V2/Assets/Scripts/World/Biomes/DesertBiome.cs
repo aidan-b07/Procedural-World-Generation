@@ -55,7 +55,7 @@ public class DesertBiome : Biome
         }
 
         // Multiply by biome blend strength
-        val *= WorldGenerator.Instance.biome_manager.getBlendStrengthAtPoint(x, z);
+        val = Mathf.Lerp(0, val, WorldGenerator.Instance.biome_manager.getBlendStrengthAtPoint(x, z));
 
         return val;
     }

@@ -14,6 +14,9 @@ public class TimeLogger : MonoBehaviour
     public Timer textureTimer;
     public Timer textureTimer_calculation;
     public Timer textureTimer_data;
+    public Timer blendNoiseTimer;
+    public Timer blendNoiseTimer_iteration;
+    public Timer blendNoiseTimer_biome;
 
     public TimeLogger () {
         initialiseScript();
@@ -35,6 +38,9 @@ public class TimeLogger : MonoBehaviour
         textureTimer = new Timer("Texture");
         textureTimer_calculation = new Timer("Texture-Calculation");
         textureTimer_data = new Timer("Texture-Data");
+        blendNoiseTimer = new Timer("Blend-Noise");
+        blendNoiseTimer_biome = new Timer("Blend-Noise-Biome");
+        blendNoiseTimer_iteration = new Timer("Blend-Noise-Iteration");
     }
 
     public class Timer {
@@ -59,6 +65,7 @@ public class TimeLogger : MonoBehaviour
         public void printMessage() {
             UnityEngine.Debug.Log("[Timer] " + name + "\n" +
                 "Avereraged: " + getAverageTimeInMs() + "ms / chunk \n" +
+                "Total: " + stopwatch.ElapsedMilliseconds + "ms \n" +
                 "Iterations: " + count);
         }
     }

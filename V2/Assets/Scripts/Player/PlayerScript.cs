@@ -5,6 +5,7 @@ using UnityEngine;
 
 public class PlayerScript : MonoBehaviour
 {
+    /*
     [SerializeField]
     private WorldGenerator worldGenerator;
     [SerializeField]
@@ -25,6 +26,8 @@ public class PlayerScript : MonoBehaviour
         //updateChunkBorder();
         updatePositionV2();
     }
+
+    
     private void updatePositionV2() {
         if(hasChangedPosition()) {
             Vector3 _chunk_rounded_position = getChunkRoundedPosition(transform.position);
@@ -139,4 +142,13 @@ worldGenerator.loaded_chunks.Add(new Chunk(chunk_offset, 10));
 
         this.chunk_rounded_position = _chunk_rounded_position;
     }
+    */
+}
+
+public class Temp : MonoBehaviour {
+    void Awake() {
+
+    }
+
+
 }

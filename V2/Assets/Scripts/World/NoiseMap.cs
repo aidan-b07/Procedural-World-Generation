@@ -9,10 +9,11 @@ public class NoiseMap : MonoBehaviour {
     public FUNCTION_MANIPULATOR function_manipulator;
 
     public NoiseMap(FastNoiseLite.NoiseType noiseType, float amplitude_multiplier, float frequency) {
-        noise = new FastNoiseLite(WorldGenerator.Instance.seed);
+        noise = new FastNoiseLite(1);
+        //noise = new FastNoiseLite(WorldGenerator.Instance.seed);
         noise.SetNoiseType(noiseType);
         noise.SetFrequency(frequency);
-        noise.SetSeed(WorldGenerator.Instance.seed);
+        //noise.SetSeed(WorldGenerator.Instance.seed);
 
         this.amplitude_multiplier = amplitude_multiplier;
     }
