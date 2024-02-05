@@ -14,6 +14,8 @@ public class WorldGenerator : MonoBehaviour
     public int chunk_vertex_count;                      // Total number of vertices in one chunk
     public int chunk_triangle_count;                    // Total number of triangles in one chunk
     public int chunk_step_size = 10;                    // The amount of world space between vertices
+    public int chunk_grass_subdivisions_length = 10;    // The amount of subdivisions per length of a chunk
+    public int chunk_grass_subdivision_offset;          // The offset per division
     [HideInInspector] public int chunk_texture_size;                      // The amount of pixels for the texture per chunk
     [HideInInspector] public int chunk_texture_size_squared;
     [HideInInspector] public int CHUNK_POS_OFFSET_CONST;                  // CONST * OFFSET = WORLDPOS
@@ -39,9 +41,6 @@ public class WorldGenerator : MonoBehaviour
         chunk_vertex_count = chunk_vertex_length * chunk_vertex_length;
         chunk_triangle_count = (chunk_vertex_length - 1) * (chunk_vertex_length - 1) * 6;
 
-        // Load TimeLogger class for debugging
-        new TimeLogger();
-
         // Load TextureReference class before map loading
         new TextureReference();
 
@@ -51,6 +50,13 @@ public class WorldGenerator : MonoBehaviour
         this.CHUNK_POS_OFFSET_CONST = (chunk_vertex_length - 1) * chunk_step_size;
         this.CHUNK_POS_OFFSET_CONST_ABS = (chunk_vertex_length * chunk_step_size);
 
+        chunk_grass_subdivision_offset = CHUNK_POS_OFFSET_CONST / chunk_grass_subdivisions_length;
+
+        // Load TimeLogger class for debugging
+        new TimeLogger();
+
+
+        new PseudoRandom();
         new PoissonDiskSampling(CHUNK_POS_OFFSET_CONST);
 
         loadNoiseMaps();

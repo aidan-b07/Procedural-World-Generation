@@ -5,8 +5,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public class PoissonDiskSampling : MonoBehaviour {
-    public static PoissonDiskSampling Instance;
+public class PoissonDiskSampling {
+
+    private PseudoRandom PseudoRandom;
 
     private int grid_length;          // How many cells in a length
     private float r = 200;             // Minimum distance between samples
@@ -18,25 +19,19 @@ public class PoissonDiskSampling : MonoBehaviour {
     float cell_size;
 
     public PoissonDiskSampling(int grid_length) {
-        initialiseScript();
-
+        this.PseudoRandom = PseudoRandom.Instance;
         this.grid_length = grid_length;
     }
     public PoissonDiskSampling(int grid_length, float r) {
         this.r = r;
         this.grid_length = grid_length;
-    }
-    private void initialiseScript() {
-        // If there is an instance, and it's not me, delete myself.
-
-        if (Instance != null && Instance != this) {
-            Destroy(this);
-        } else {
-            Instance = this;
-        }
+        this.PseudoRandom = PseudoRandom.Instance;
     }
 
-    public List<Vector2> Sample() {
+    public List<Vector2> Sample(Vector3 chunk_offset) {
+        return Sample(chunk_offset.x, chunk_offset.z);
+    }
+    public List<Vector2> Sample(float chunk_x, float chunk_y) {
 
         // The final set of points to return
         List<Vector2> points = new List<Vector2>();
@@ -45,7 +40,8 @@ public class PoissonDiskSampling : MonoBehaviour {
         List<Vector2> active_points = new List<Vector2>();
 
         // Create initial point
-        Vector2 p0 = new Vector2(Random.Range(0, grid_length), Random.Range(0, grid_length));
+        Vector2 p0 = new Vector2(PseudoRandom.Generate((uint) chunk_x, (uint) chunk_y) % grid_length,
+            (PseudoRandom.Generate((uint)chunk_y, (uint)chunk_x) % grid_length));
 
         Vector2[,] grid;
         this.cell_size = Mathf.FloorToInt(r / Mathf.Sqrt(n));
@@ -54,26 +50,18 @@ public class PoissonDiskSampling : MonoBehaviour {
 
         grid = new Vector2[n_cells_length, n_cells_length];
 
-        /*
-        for(int i = 0; i < n_cells_length; i++) {
-            for(int j = 0; j < n_cells_length; j++) {
-                grid[i, j] = null;
-            }
-        }
-        */
-
         insertPoint(grid, p0);
         points.Add(p0);
         active_points.Add(p0);
 
         while (active_points.Count > 0) {
-            int random_index = Random.Range(0, active_points.Count);
+            int random_index = PseudoRandom.Generate((uint) chunk_x, (uint) chunk_y) % active_points.Count;
             Vector2 p = active_points[random_index];
 
             bool found = false;
             for (int i = 0; i < k; i++) {
-                float theta = Random.Range(0, 360);
-                float new_radius = Random.Range(r, r * 2);
+                float theta = PseudoRandom.Generate((uint) (chunk_y + i), (uint) (chunk_x + i)) % 360;
+                float new_radius = PseudoRandom.Generate((uint)(chunk_x + i), (uint)(chunk_y + i)) % (r * 2) + r;
                 float p_new_x = p.x + new_radius * Mathf.Cos(theta * Mathf.Deg2Rad);
                 float p_new_z = p.y + new_radius * Mathf.Sin(theta * Mathf.Deg2Rad);
 
@@ -97,7 +85,6 @@ public class PoissonDiskSampling : MonoBehaviour {
 
         return points;
     }
-
     private void insertPoint(Vector2[,] grid, Vector2 point) {
 
         // Calculate which cell the point falls in

@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -14,7 +15,7 @@ public class WorldRenderer : MonoBehaviour
     private PlayerScript player;
 
     // Chunk data vars
-    private Chunk[,] loaded_chunks;
+    public Chunk[,] loaded_chunks;
     private int left_most_pointer = 0;
     private int bottom_most_pointer = 0;
     // Player vars
@@ -34,15 +35,28 @@ public class WorldRenderer : MonoBehaviour
     private void loadChunks() {
         Vector3 chunk_position = floorToChunkPosition(player.transform);
 
+        TimeLogger.Instance.chunkTimer.startTimer();
+
         for (int i = -WorldGenerator.Instance.map_size + -1; i < WorldGenerator.Instance.map_size; i++) {
             for (int j = -WorldGenerator.Instance.map_size + -1; j < WorldGenerator.Instance.map_size; j++) {
+                int k = i + WorldGenerator.Instance.map_size + 1;
+                int l = j + WorldGenerator.Instance.map_size + 1;
+
+                /*
+                new Chunk(chunk_position + new Vector3(
+                        i * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST,
+                        0,
+                        j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod, this, k, l); ;
+                */
                 loaded_chunks[i + WorldGenerator.Instance.map_size + 1, j + WorldGenerator.Instance.map_size + 1] = 
                     new Chunk(chunk_position + new Vector3(
                         i * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST,
                         0, 
-                        j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod);
+                        j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod, true);
             }
         }
+
+        TimeLogger.Instance.chunkTimer.stopTimer();
     }
 
     private void updateChunks() {
@@ -55,50 +69,22 @@ public class WorldRenderer : MonoBehaviour
             int difference_x = Mathf.FloorToInt(chunk_position.x - _chunk_position.x);
             int difference_z = Mathf.FloorToInt(chunk_position.z - _chunk_position.z);
 
+            #region Load chunk differences
             // If the player has moved positively through the x axis
             // -1 X X X O X X X +1
             // So wipe out left side and add right side
             if (difference_x > WorldGenerator.Instance.map_size) {
-                for(int j = -WorldGenerator.Instance.map_size + -1; j < WorldGenerator.Instance.map_size; j++) {
-                    int index = j + WorldGenerator.Instance.map_size + 1;
-
-                    GameObject.DestroyImmediate(loaded_chunks[left_most_pointer, index].chunk) ;
-                    loaded_chunks[left_most_pointer, index] = new Chunk(chunk_position + new Vector3((WorldGenerator.Instance.map_size - 1) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod);
-                }
-
-                left_most_pointer = modifyCounter(left_most_pointer, 1);
-            }
-            else if(difference_x < -WorldGenerator.Instance.map_size) {
-                left_most_pointer = modifyCounter(left_most_pointer, -1);
-                for (int j = -WorldGenerator.Instance.map_size + -1; j < WorldGenerator.Instance.map_size; j++) {
-                    int index = j + WorldGenerator.Instance.map_size + 1;
-
-                    GameObject.DestroyImmediate(loaded_chunks[left_most_pointer, index].chunk);
-                    loaded_chunks[left_most_pointer, index] = new Chunk(chunk_position + new Vector3((-1 -WorldGenerator.Instance.map_size) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod);
-                }
+                StartCoroutine(loadPositiveColumn(chunk_position));
+            } else if(difference_x < -WorldGenerator.Instance.map_size) {
+                StartCoroutine(loadNegativeColumn(chunk_position));
             }
 
-            // If the player has moved positively through the z axis
-            // So wipe out bottom side and add right side
-            if (difference_z > WorldGenerator.Instance.map_size) {
-                for (int i = -WorldGenerator.Instance.map_size + -1; i < WorldGenerator.Instance.map_size; i++) {
-                    int index = i + WorldGenerator.Instance.map_size + 1;
-
-                    GameObject.DestroyImmediate(loaded_chunks[index, bottom_most_pointer].chunk);
-                    loaded_chunks[index, bottom_most_pointer] = new Chunk(chunk_position + new Vector3(i * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, (WorldGenerator.Instance.map_size - 1) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod);
-                }
-
-                bottom_most_pointer = modifyCounter(bottom_most_pointer, 1);
-            } 
-            else if (difference_z < -WorldGenerator.Instance.map_size) {
-                bottom_most_pointer = modifyCounter(bottom_most_pointer, -1);
-                for (int i = -WorldGenerator.Instance.map_size + -1; i < WorldGenerator.Instance.map_size; i++) {
-                    int index = i + WorldGenerator.Instance.map_size + 1;
-
-                    GameObject.DestroyImmediate(loaded_chunks[index, bottom_most_pointer].chunk);
-                    loaded_chunks[index, bottom_most_pointer] = new Chunk(chunk_position + new Vector3(i * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, (-1 - WorldGenerator.Instance.map_size) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod);
-                }
+            if(difference_z > WorldGenerator.Instance.map_size) {
+                StartCoroutine(loadPositiveRow(chunk_position));
+            } else if(difference_z < -WorldGenerator.Instance.map_size) {
+                StartCoroutine(loadNegativeRow(chunk_position));
             }
+            #endregion
 
             point.transform.position = chunk_position;
             point2.transform.position = chunk_position + new Vector3(WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST);
@@ -106,6 +92,7 @@ public class WorldRenderer : MonoBehaviour
         }
     }
 
+    #region Array Utils
     private int modifyCounter(int count, int amount) {
         if(count + amount < 0) {
             return WorldGenerator.Instance.map_size * 2;
@@ -116,11 +103,115 @@ public class WorldRenderer : MonoBehaviour
             return count + amount;
         }
     }
-
     private Vector3 floorToChunkPosition(Transform pos) {
         float x = ((int) (pos.position.x / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST)) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
         float z = ((int)(pos.position.z / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST)) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
         return new Vector3(x, 0, z);
     }
+    #endregion
 
+
+    #region Load Chunk Array
+    private IEnumerator loadPositiveColumn(Vector3 chunk_position) {
+        int _left_most_pointer = left_most_pointer;
+        left_most_pointer = modifyCounter(left_most_pointer, 1);
+
+        for (int j = -WorldGenerator.Instance.map_size + -1; j < WorldGenerator.Instance.map_size; j++) {
+            int index = j + WorldGenerator.Instance.map_size + 1;
+
+            GameObject.DestroyImmediate(loaded_chunks[_left_most_pointer, index].chunk);
+
+            Chunk chunk = new Chunk(chunk_position + new Vector3((WorldGenerator.Instance.map_size - 1) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod);
+            yield return StartCoroutine(chunk.RunMethodsPerFrame());
+            loaded_chunks[_left_most_pointer, index] = chunk;
+
+            yield return null;
+        }
+
+
+    }
+    private IEnumerator loadNegativeColumn(Vector3 chunk_position) {
+        left_most_pointer = modifyCounter(left_most_pointer, -1);
+        int _left_most_pointer = left_most_pointer;
+
+
+        for (int j = -WorldGenerator.Instance.map_size + -1; j < WorldGenerator.Instance.map_size; j++) {
+            int index = j + WorldGenerator.Instance.map_size + 1;
+
+            GameObject.DestroyImmediate(loaded_chunks[_left_most_pointer, index].chunk);
+
+            Chunk chunk = new Chunk(chunk_position + new Vector3((-WorldGenerator.Instance.map_size - 1) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod);
+            yield return StartCoroutine(chunk.RunMethodsPerFrame());
+            loaded_chunks[_left_most_pointer, index] = chunk;
+
+            yield return null;
+        }
+    }
+    private IEnumerator loadPositiveRow(Vector3 chunk_position) {
+        int _bottom_most_pointer = bottom_most_pointer;
+        bottom_most_pointer = modifyCounter(bottom_most_pointer, 1);
+
+        for (int i = -WorldGenerator.Instance.map_size + -1; i < WorldGenerator.Instance.map_size; i++) {
+            int index = i + WorldGenerator.Instance.map_size + 1;
+
+            GameObject.DestroyImmediate(loaded_chunks[index, _bottom_most_pointer].chunk);
+
+            Chunk chunk = new Chunk(chunk_position + new Vector3(i * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, (WorldGenerator.Instance.map_size - 1) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod);
+            yield return StartCoroutine(chunk.RunMethodsPerFrame());
+            loaded_chunks[index, _bottom_most_pointer] = chunk;
+
+            yield return null;
+        }
+    }
+    private IEnumerator loadNegativeRow(Vector3 chunk_position) {
+        bottom_most_pointer = modifyCounter(bottom_most_pointer, -1);
+int _bottom_most_pointer = bottom_most_pointer;
+
+        for (int i = -WorldGenerator.Instance.map_size + -1; i < WorldGenerator.Instance.map_size; i++) {
+            int index = i + WorldGenerator.Instance.map_size + 1;
+
+            GameObject.DestroyImmediate(loaded_chunks[index, _bottom_most_pointer].chunk);
+
+            Chunk chunk = new Chunk(chunk_position + new Vector3(i * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, (-WorldGenerator.Instance.map_size - 1) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod);
+            yield return StartCoroutine(chunk.RunMethodsPerFrame());
+            loaded_chunks[index, _bottom_most_pointer] = chunk;
+
+            yield return null;
+        }
+    }
+    #endregion
+
+    #region API
+    public List<Chunk> getLoadedChunksInRadius(int radius) {
+        if(radius > WorldGenerator.Instance.map_size) {
+            Debug.LogWarning("Radius must be less than map size.");
+            return null;
+        }
+
+        int centre_x = modifyCounter(left_most_pointer, WorldGenerator.Instance.map_size);
+        int centre_y = modifyCounter(bottom_most_pointer, WorldGenerator.Instance.map_size);
+
+        List<Chunk> chunks = new List<Chunk>();
+
+        int index_x = 0;
+        for(int i = centre_x - radius; i <= centre_x + radius; i++) {
+            int index_y = 0;
+            for (int j = centre_y - radius; j <= centre_y + radius; j++) {
+                chunks.Add(loaded_chunks[index_x, index_y]);
+
+                index_y = modifyCounter(index_y, 1);
+            }
+
+            index_x = modifyCounter(index_x, 1);
+        }
+
+        return chunks;
+    }
+    public Chunk getCentreLoadedChunk() {
+        int centre_x = modifyCounter(left_most_pointer, WorldGenerator.Instance.map_size);
+        int centre_y = modifyCounter(bottom_most_pointer, WorldGenerator.Instance.map_size);
+
+        return loaded_chunks[centre_x, centre_y];
+    }
+    #endregion
 }

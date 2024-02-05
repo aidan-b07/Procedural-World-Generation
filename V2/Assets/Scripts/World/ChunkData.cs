@@ -12,6 +12,8 @@ public class ChunkData : MonoBehaviour
     public Vector3[] normals;
     public Biome[,] biomes;
     public float[,] local_noise;        // Stores the noise calculated excluding the global noise. Useful for textures
+    public List<List<Matrix4x4>> grass_batches;   // Stores the positions for grass
+    public GrassChunk[,] grass_chunks;
 
     // Texture variables
     public Dictionary<string, Color[]> texture_data;

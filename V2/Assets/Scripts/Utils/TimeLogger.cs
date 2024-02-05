@@ -17,6 +17,7 @@ public class TimeLogger : MonoBehaviour
     public Timer blendNoiseTimer;
     public Timer blendNoiseTimer_iteration;
     public Timer blendNoiseTimer_biome;
+    public Timer chunkTimer;
 
     public TimeLogger () {
         initialiseScript();
@@ -41,6 +42,7 @@ public class TimeLogger : MonoBehaviour
         blendNoiseTimer = new Timer("Blend-Noise");
         blendNoiseTimer_biome = new Timer("Blend-Noise-Biome");
         blendNoiseTimer_iteration = new Timer("Blend-Noise-Iteration");
+        chunkTimer = new Timer("Chunk");
     }
 
     public class Timer {
