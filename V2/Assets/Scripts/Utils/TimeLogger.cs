@@ -18,6 +18,8 @@ public class TimeLogger : MonoBehaviour
     public Timer blendNoiseTimer_iteration;
     public Timer blendNoiseTimer_biome;
     public Timer chunkTimer;
+    public Timer grassChunkTimer;
+    public Timer normalCalcTimer;
 
     public TimeLogger () {
         initialiseScript();
@@ -43,6 +45,8 @@ public class TimeLogger : MonoBehaviour
         blendNoiseTimer_biome = new Timer("Blend-Noise-Biome");
         blendNoiseTimer_iteration = new Timer("Blend-Noise-Iteration");
         chunkTimer = new Timer("Chunk");
+        grassChunkTimer = new Timer("Grass Chunk");
+        normalCalcTimer = new Timer("Normal Calculation");
     }
 
     public class Timer {
@@ -64,11 +68,16 @@ public class TimeLogger : MonoBehaviour
         public float getAverageTimeInMs() {
             return (float) stopwatch.ElapsedMilliseconds / count;
         }
+
         public void printMessage() {
             UnityEngine.Debug.Log("[Timer] " + name + "\n" +
                 "Avereraged: " + getAverageTimeInMs() + "ms / chunk \n" +
                 "Total: " + stopwatch.ElapsedMilliseconds + "ms \n" +
                 "Iterations: " + count);
+        }
+
+        public void reset() {
+            this.stopwatch.Restart();
         }
     }
 }

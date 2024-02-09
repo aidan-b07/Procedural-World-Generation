@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class GrassManager : MonoBehaviour
 {
@@ -16,126 +17,143 @@ public class GrassManager : MonoBehaviour
     [SerializeField] int[] color_transitions = { 5, 15, 60, 70, 85, 95 };
     [SerializeField] float radius = 200;
     [SerializeField] float animation_speed = 10;
+    [SerializeField] int lod_multiplier;
+    [SerializeField] float culling_boundary_tolerance = 0.2f;
     private int _hash_code = 0;
+    private Camera main_cam;
 
     // Object vars
-    private GameObject grass_object;
-    private Mesh mesh;
-    private Material[] material;
+    private GrassMeshHandler mesh_hander;
 
     private void Awake() {
         this.associated_renderer = GetComponent<WorldRenderer>();
 
-        this.grass_object = Resources.Load("grass_blade") as GameObject;
-        this.mesh = grass_object.GetComponent<MeshFilter>().sharedMesh;
-
-        UpdateColorHashCode();
+        this.mesh_hander = new GrassMeshHandler();
+        this.main_cam = Camera.main;
     }
     private void Update() {
-        UpdateColorHashCode();
-        this.material[0].SetFloat("_AnimationSpeed", animation_speed);
+        //TimeLogger.Instance.grassChunkTimer.startTimer();
         LoadGrassFrameV3();
+        //TimeLogger.Instance.grassChunkTimer.stopTimer();
+        //TimeLogger.Instance.grassChunkTimer.printMessage();
     }
-
-    public void LoadGrassFrame() {
+    
+    public void LoadGrassFrameV3() {
         List<Chunk> chunks = associated_renderer.getLoadedChunksInRadius(1);
 
-        int batches = 0;
-
         foreach (Chunk chunk in chunks) {
-            foreach (List<Matrix4x4> batch in chunk.data.grass_batches) {
-                batches++;
-                for (int i = 0; i < mesh.subMeshCount; i++) {
-                    Graphics.DrawMeshInstanced(mesh, i, material[i], batch);
+            List<GrassChunk> grass_chunks_in_range = chunk.getGrassChunksInRadius(new Vector2(transform.position.x, transform.position.z), radius);
+
+            if (grass_chunks_in_range.Count == 0) continue;
+
+            foreach (GrassChunk gc in grass_chunks_in_range) {
+                Vector3 viewSpacePosition = main_cam.WorldToViewportPoint(gc.world_position);
+                if (!IsInCameraView(viewSpacePosition)) continue;
+
+                foreach (List<Matrix4x4> batch in gc.grass_batches) {
+                    MeshContainer mesh_container = mesh_hander.get_container(transform.position, gc, lod_multiplier);
+                    for (int i = 0; i < mesh_container.mesh.subMeshCount; i++) {
+                        Graphics.DrawMeshInstanced(mesh_container.mesh, i, mesh_container.material[i], batch);
+                    }
                 }
             }
         }
-
-        Debug.Log("Batches Loaded: " + batches + "\n"
-            + "Av. Objects Loaded: " + batches * 1000);
-    }
-    public void LoadGrassFrameV2() {
-        int batches = 0;
-
-        Chunk chunk = associated_renderer.getCentreLoadedChunk();
-
-            foreach (List<Matrix4x4> batch in chunk.data.grass_batches) {
-                batches++;
-                for (int i = 0; i < mesh.subMeshCount; i++) {
-                    Graphics.DrawMeshInstanced(mesh, i, material[i], batch);
-                }
-        }
-
-        Debug.Log("Batches Loaded: " + batches + "\n"
-            + "Av. Objects Loaded: " + batches * 1000);
-    }
-    public void LoadGrassFrameV3() {
-        int batches = 0;
-
-        Chunk chunk = associated_renderer.getCentreLoadedChunk();
-
-        List<GrassChunk> grass_chunks_in_range = chunk.getGrassChunksInRadius(new Vector3(transform.position.x, 0, transform.position.z), radius);
-
-        if (grass_chunks_in_range.Count == 0) { Debug.Log("No grass chunks in radius"); return; }
-
-        foreach (GrassChunk gc in grass_chunks_in_range) {
-            foreach (List<Matrix4x4> batch in gc.grass_batches) {
-                batches++;
-                for (int i = 0; i < mesh.subMeshCount; i++) {
-                    Graphics.DrawMeshInstanced(mesh, i, material[i], batch);
-                }
-            }
-        }
-
-
-
-        Debug.Log("Batches Loaded: " + batches + "\n"
-            + "Av. Objects Loaded: " + batches * 1000);
     }
 
-
-    #region Textures
-    // Used to check grass color updates for real time editing
-    private void UpdateColorHashCode() {
-        var arrayHash = string.Join(string.Empty, color_transitions).GetHashCode();
-        int hash_code = color_tip.GetHashCode() + color_top.GetHashCode() + color_bottom.GetHashCode() + color_base.GetHashCode() + arrayHash;
-
-        if (hash_code != _hash_code) {
-            _hash_code = hash_code;
-            CalculateTexture();
-
-        }
+    private bool IsInCameraView(Vector3 viewSpacePosition) {
+        // Check if view space position is within camera view frustum
+        return viewSpacePosition.x >= 0 - culling_boundary_tolerance && viewSpacePosition.x <= 1 + culling_boundary_tolerance &&
+               viewSpacePosition.y >= 0 - culling_boundary_tolerance && viewSpacePosition.y <= 1  + culling_boundary_tolerance &&
+               viewSpacePosition.z > 0 - culling_boundary_tolerance; // Check if object is in front of the camera
     }
-    private void CalculateTexture() {
-        Texture2D texture = new Texture2D(1, 100);
+}
 
-        // Tip 100-90
-        // Top 90-65
-        // Bottom 65-10
-        // Base 10-0
+public class GrassMeshHandler {
+    private GameObject grass_object_lod0;
+    private Mesh mesh_lod0;
+    private Material[] material_lod0;
 
-        Color[] colors = { color_base, color_bottom, color_bottom, color_top, color_top, color_tip };
+    private GameObject grass_object_lod1;
+    private Mesh mesh_lod1;
+    private Material[] material_lod1;
 
-        for (int j = 0; j < 100; j++) {
-            Color pixelColor = colors[0];  // Default to the first color
+    private GameObject grass_object_lod2;
+    private Mesh mesh_lod2;
+    private Material[] material_lod2;
 
-            for (int i = 0; i < color_transitions.Length - 1; i++) {
-                if (j >= color_transitions[i] && j < color_transitions[i + 1]) {
-                    float t = (j - color_transitions[i]) / (float)(color_transitions[i + 1] - color_transitions[i]);
-                    pixelColor = Color.Lerp(colors[i], colors[i + 1], t);
-                    break;
-                }
-            }
+    private GameObject grass_object_lod3;
+    private Mesh mesh_lod3;
+    private Material[] material_lod3;
 
-            texture.SetPixel(1, j, pixelColor);
-        }
+    private GameObject grass_object_lod4;
+    private Mesh mesh_lod4;
+    private Material[] material_lod4;
 
-        texture.Apply();
+    private GameObject grass_object_lod5;
+    private Mesh mesh_lod5;
+    private Material[] material_lod5;
 
-        MeshRenderer meshRenderer = this.grass_object.GetComponent<MeshRenderer>();
-        Material new_material = new Material(meshRenderer.sharedMaterial);
-        new_material.mainTexture = texture;
-        this.material = new Material[1] { new_material };
+    public GrassMeshHandler() {
+        this.grass_object_lod0 = Resources.Load("Grass/grass_blade_lod0.1") as GameObject;
+        this.mesh_lod0 = grass_object_lod0.GetComponent<MeshFilter>().sharedMesh;
+        this.material_lod0 = new Material[1] { this.grass_object_lod0.GetComponent<MeshRenderer>().sharedMaterial };
+
+        this.grass_object_lod1 = Resources.Load("Grass/grass_blade_lod1.1") as GameObject;
+        this.mesh_lod1 = grass_object_lod1.GetComponent<MeshFilter>().sharedMesh;
+        this.material_lod1 = new Material[1] { this.grass_object_lod1.GetComponent<MeshRenderer>().sharedMaterial };
+
+        this.grass_object_lod2 = Resources.Load("Grass/grass_blade_lod2.1") as GameObject;
+        this.mesh_lod2 = grass_object_lod2.GetComponent<MeshFilter>().sharedMesh;
+        this.material_lod2 = new Material[1] { this.grass_object_lod2.GetComponent<MeshRenderer>().sharedMaterial };
+
+        this.grass_object_lod3 = Resources.Load("Grass/grass_blade_lod3.1") as GameObject;
+        this.mesh_lod3 = grass_object_lod3.GetComponent<MeshFilter>().sharedMesh;
+        this.material_lod3 = new Material[1] { this.grass_object_lod3.GetComponent<MeshRenderer>().sharedMaterial };
+
+        this.grass_object_lod4 = Resources.Load("Grass/grass_blade_lod4.1") as GameObject;
+        this.mesh_lod4 = grass_object_lod4.GetComponent<MeshFilter>().sharedMesh;
+        this.material_lod4 = new Material[1] { this.grass_object_lod4.GetComponent<MeshRenderer>().sharedMaterial };
+
+        this.grass_object_lod5 = Resources.Load("Grass/grass_blade_lod5.1") as GameObject;
+        this.mesh_lod5 = grass_object_lod5.GetComponent<MeshFilter>().sharedMesh;
+        this.material_lod5 = new Material[1] { this.grass_object_lod5.GetComponent<MeshRenderer>().sharedMaterial };
     }
-    #endregion
+
+    public Mesh getLodScaledMesh(Vector2 position, GrassChunk grass_chunk, int lod_mult) {
+        float distance = Vector2.Distance(position, new Vector2(grass_chunk.world_position.x, grass_chunk.world_position.z));
+
+        if (distance < lod_mult) return mesh_lod0;
+        if (distance < 2 * lod_mult) return mesh_lod1;
+        if (distance < 3 * lod_mult) return mesh_lod2;
+        if (distance < 4 * lod_mult) return mesh_lod3;
+        if (distance < 5 * lod_mult) return mesh_lod4;
+        else return mesh_lod5;
+    }
+    public GameObject get_object() {
+        return this.grass_object_lod0;
+    }
+    public MeshContainer get_container(Vector2 position, GrassChunk grass_chunk, int lod_mult) {
+        int lod_mult_sqr = lod_mult * lod_mult;
+        float distance = Vector2.SqrMagnitude(position - new Vector2(grass_chunk.world_position.x, grass_chunk.world_position.z));
+
+        if (distance < lod_mult_sqr) return new MeshContainer(mesh_lod0, grass_object_lod0, material_lod0);
+        if (distance < 2 * lod_mult_sqr) return new MeshContainer(mesh_lod1, grass_object_lod1, material_lod1);
+        if (distance < 3 * lod_mult_sqr) return new MeshContainer(mesh_lod2, grass_object_lod2, material_lod2);
+        if (distance < 4 * lod_mult_sqr) return new MeshContainer(mesh_lod3, grass_object_lod3, material_lod3);
+        if (distance < 5 * lod_mult_sqr) return new MeshContainer(mesh_lod4, grass_object_lod4, material_lod4);
+        else return new MeshContainer(mesh_lod5, grass_object_lod5, material_lod5);
+    }
+
+
+}
+public struct MeshContainer {
+    public Mesh mesh;
+    public GameObject obj;
+    public Material[] material;
+
+    public MeshContainer(Mesh mesh, GameObject obj, Material[] material) {
+        this.mesh = mesh;
+        this.obj = obj;
+        this.material = material;
+    }
 }

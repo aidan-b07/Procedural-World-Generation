@@ -10,7 +10,7 @@ using Unity.Collections;
 using System.Threading.Tasks;
 using UnityEngine.UIElements;
 
-public class Chunk : MonoBehaviour {
+public class Chunk {
     public GameObject chunk;
 
     public ChunkData data;
@@ -27,14 +27,16 @@ public class Chunk : MonoBehaviour {
     // For generating the class without loading values
     public Chunk(Vector3 offset, int lod) {
         data = new ChunkData(offset, lod);
+
+        run_async();
     }
 
-    public Chunk(Vector3 offset, int lod, WorldRenderer renderer, int i, int j) {
+    public Chunk(Vector3 offset, int lod, WorldRenderer renderer) {
         data = new ChunkData(offset, lod);
 
         run_async();
 
-        renderer.loaded_chunks[i, j] = this;
+        //renderer.loaded_chunks[i, j] = this;
     }
     public Chunk(Vector3 offset, int lod, bool t) {
         data = new ChunkData(offset, lod);
@@ -179,6 +181,8 @@ public class Chunk : MonoBehaviour {
         TimeLogger.Instance.triangleTimer.stopTimer();
         #endregion
     }
+    
+    // We can easily change this to parallel
     private void calculateUv() {
         #region TimeLog
         TimeLogger.Instance.uvTimer.startTimer();
@@ -400,7 +404,7 @@ public class Chunk : MonoBehaviour {
         meshRenderer.material.DisableKeyword("_EMISSION");
         meshRenderer.material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
         meshRenderer.material.SetColor("_EmissionColor", Color.black);
-        meshRenderer.material.SetFloat("_Glossiness", 0f);
+        meshRenderer.material.SetFloat("_Smoothness", 0f);
         meshRenderer.material.SetFloat("_GlossMapScale", 0f);
 
         // If texture had to be calculated
@@ -480,6 +484,8 @@ public class Chunk : MonoBehaviour {
         return total;
     }
     private void calculateNormals() {
+        TimeLogger.Instance.normalCalcTimer.startTimer();
+
         Vector3[] normals = new Vector3[data.vertices.Length];
 
         // Calculate face normals
@@ -504,6 +510,8 @@ public class Chunk : MonoBehaviour {
         }
 
         data.normals = normals;
+
+        TimeLogger.Instance.normalCalcTimer.stopTimer();
     }
     #endregion
 
@@ -559,6 +567,7 @@ public class Chunk : MonoBehaviour {
 
     #region Grass
 
+    [Obsolete("No longer use whole chunk positions - now use grass chunks")]
     public void calculateGrassPositions() {
         List<Vector2> points = new PoissonDiskSampling(WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 10f).Sample(data.offset);
         Debug.Log(points.Count);
@@ -583,6 +592,8 @@ public class Chunk : MonoBehaviour {
 
         //data.grass_positions = batch;
     }
+
+    [Obsolete("No longer use whole chunk positions - now use grass chunks")]
     public void calculateGrassPositionsV2() {
         data.grass_batches = new List<List<Matrix4x4>>();
 
@@ -627,7 +638,11 @@ public class Chunk : MonoBehaviour {
 
         Debug.Log("Positions calculated: " + data.grass_batches.Count);
     }
+    
+    
     public void calculateGrassChunks() {
+        TimeLogger.Instance.grassChunkTimer.startTimer();
+
         GrassChunk[,] gChunks = new GrassChunk[WorldGenerator.Instance.chunk_grass_subdivisions_length, WorldGenerator.Instance.chunk_grass_subdivisions_length];
 
         for (int i = 0; i < WorldGenerator.Instance.chunk_grass_subdivisions_length; i++) {
@@ -637,15 +652,17 @@ public class Chunk : MonoBehaviour {
         }
 
         data.grass_chunks = gChunks;
+
+        TimeLogger.Instance.grassChunkTimer.stopTimer();
     }
-    public List<GrassChunk> getGrassChunksInRadius(Vector3 origin, float radius) {
+    public List<GrassChunk> getGrassChunksInRadius(Vector2 origin, float radius) {
         List<GrassChunk> a = new List<GrassChunk>();
 
         for (int i = 0; i < WorldGenerator.Instance.chunk_grass_subdivisions_length; i++) {
             for (int j = 0; j < WorldGenerator.Instance.chunk_grass_subdivisions_length; j++) {
                 GrassChunk gChunk = data.grass_chunks[i, j];
 
-                if(Vector3.Distance(gChunk.world_position, origin) < radius) {
+                if (Vector2.SqrMagnitude(new Vector2(gChunk.world_position.x, gChunk.world_position.z) - origin) < radius * radius) {
                     a.Add(gChunk);
                 }
             }

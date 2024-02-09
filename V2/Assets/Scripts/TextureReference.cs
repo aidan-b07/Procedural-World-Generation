@@ -22,7 +22,7 @@ public class TextureReference : MonoBehaviour
     public TextureReference() {
         initialiseScript();
 
-this.map_names = new List<string>() { "_MainTex" };//{ "_BumpMap", "_MetallicGlossMap", "_ParallaxMap", "_OcclusionMap", "_EmissionMap", "_DetailMask", "_DetailAlbedoMap", "_DetailNormalMap" };
+this.map_names = new List<string>() { "_BaseMap" };//{ "_BumpMap", "_MetallicGlossMap", "_ParallaxMap", "_OcclusionMap", "_EmissionMap", "_DetailMask", "_DetailAlbedoMap", "_DetailNormalMap" };
 
         loadMaterials();
 

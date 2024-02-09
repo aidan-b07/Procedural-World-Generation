@@ -24,7 +24,7 @@ public class PlainsBiome : Biome
     }
     // TEMP
     public override Dictionary<string, Color32> calculateTextureAtPoint(Vector3 world_pos, int pixel_x, int pixel_y, Vector3 normal) {
-
+        return new Dictionary<string, Color32>() { { "_BaseMap", new Color32(37, 255, 0, 255) } };
         return getTextureContainer().getTextureAtPoint(pixel_x, pixel_y);
     }
     public override TextureContainer getTextureContainer() {

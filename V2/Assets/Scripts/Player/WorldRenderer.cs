@@ -29,34 +29,39 @@ public class WorldRenderer : MonoBehaviour
     }
 
     void Update() {
+
+        /* Used to verify chunk loading
+        string s = "";
+        for(int i = 0; i < WorldGenerator.Instance.map_size * 2 + 1; i++) {
+            s = s + "[ ";
+            for (int j = 0; j < WorldGenerator.Instance.map_size * 2 + 1; j++) {
+                if (loaded_chunks[i, j] == null) s = s + "N ";
+                else s = s + "V ";
+            }
+            s = s + "]\n";
+        }
+        Debug.Log(s);
+        */
+
         updateChunks();
     }
 
     private void loadChunks() {
         Vector3 chunk_position = floorToChunkPosition(player.transform);
 
-        TimeLogger.Instance.chunkTimer.startTimer();
 
-        for (int i = -WorldGenerator.Instance.map_size + -1; i < WorldGenerator.Instance.map_size; i++) {
-            for (int j = -WorldGenerator.Instance.map_size + -1; j < WorldGenerator.Instance.map_size; j++) {
-                int k = i + WorldGenerator.Instance.map_size + 1;
-                int l = j + WorldGenerator.Instance.map_size + 1;
 
-                /*
-                new Chunk(chunk_position + new Vector3(
-                        i * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST,
-                        0,
-                        j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod, this, k, l); ;
-                */
-                loaded_chunks[i + WorldGenerator.Instance.map_size + 1, j + WorldGenerator.Instance.map_size + 1] = 
-                    new Chunk(chunk_position + new Vector3(
-                        i * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST,
-                        0, 
-                        j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod, true);
+        for (int i = 0; i < 2 * WorldGenerator.Instance.map_size + 1; i++) {
+            for (int j = 0; j < 2 * WorldGenerator.Instance.map_size + 1; j++) {
+                Chunk c = new Chunk(chunk_position + new Vector3(
+                    (i - WorldGenerator.Instance.map_size) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST,
+                    0,
+                    (j - WorldGenerator.Instance.map_size) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST),
+                    WorldGenerator.Instance.lod, true);
+                loaded_chunks[i, j] = c;
             }
         }
 
-        TimeLogger.Instance.chunkTimer.stopTimer();
     }
 
     private void updateChunks() {
@@ -95,9 +100,9 @@ public class WorldRenderer : MonoBehaviour
     #region Array Utils
     private int modifyCounter(int count, int amount) {
         if(count + amount < 0) {
-            return WorldGenerator.Instance.map_size * 2;
+            return WorldGenerator.Instance.map_size * 2 - (amount + count);
         } else if(count + amount > WorldGenerator.Instance.map_size * 2) {
-            return 0;
+            return 0 + (count + amount - WorldGenerator.Instance.map_size * 2);
         }
         else {
             return count + amount;
@@ -113,6 +118,14 @@ public class WorldRenderer : MonoBehaviour
 
     #region Load Chunk Array
     private IEnumerator loadPositiveColumn(Vector3 chunk_position) {
+        TimeLogger.Instance.vertexTimer.reset();
+        TimeLogger.Instance.triangleTimer.reset();
+        TimeLogger.Instance.uvTimer.reset();
+        TimeLogger.Instance.textureTimer.reset();
+        TimeLogger.Instance.vertexTimer.reset();
+        TimeLogger.Instance.grassChunkTimer.reset();
+        TimeLogger.Instance.normalCalcTimer.reset();
+
         int _left_most_pointer = left_most_pointer;
         left_most_pointer = modifyCounter(left_most_pointer, 1);
 
@@ -122,13 +135,18 @@ public class WorldRenderer : MonoBehaviour
             GameObject.DestroyImmediate(loaded_chunks[_left_most_pointer, index].chunk);
 
             Chunk chunk = new Chunk(chunk_position + new Vector3((WorldGenerator.Instance.map_size - 1) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), WorldGenerator.Instance.lod);
-            yield return StartCoroutine(chunk.RunMethodsPerFrame());
             loaded_chunks[_left_most_pointer, index] = chunk;
 
             yield return null;
         }
 
-
+        TimeLogger.Instance.vertexTimer.printMessage();
+        TimeLogger.Instance.triangleTimer.printMessage();
+        TimeLogger.Instance.uvTimer.printMessage();
+        TimeLogger.Instance.textureTimer.printMessage();
+        TimeLogger.Instance.vertexTimer.printMessage();
+        TimeLogger.Instance.grassChunkTimer.printMessage();
+        TimeLogger.Instance.normalCalcTimer.printMessage();
     }
     private IEnumerator loadNegativeColumn(Vector3 chunk_position) {
         left_most_pointer = modifyCounter(left_most_pointer, -1);
@@ -188,17 +206,17 @@ int _bottom_most_pointer = bottom_most_pointer;
             return null;
         }
 
-        int centre_x = modifyCounter(left_most_pointer, WorldGenerator.Instance.map_size);
-        int centre_y = modifyCounter(bottom_most_pointer, WorldGenerator.Instance.map_size);
+        int start_x = modifyCounter(left_most_pointer, WorldGenerator.Instance.map_size - radius);
+        int start_y = modifyCounter(left_most_pointer, WorldGenerator.Instance.map_size - radius);
 
         List<Chunk> chunks = new List<Chunk>();
 
-        int index_x = 0;
-        for(int i = centre_x - radius; i <= centre_x + radius; i++) {
-            int index_y = 0;
-            for (int j = centre_y - radius; j <= centre_y + radius; j++) {
-                chunks.Add(loaded_chunks[index_x, index_y]);
+        int index_x = start_x;
+        for (int i = 0; i < 1 + 2 * radius; i++) {
+            int index_y = start_y;
+            for (int j = 0; j < 1 + 2 * radius; j++) {
 
+                chunks.Add(loaded_chunks[index_x, index_y]);
                 index_y = modifyCounter(index_y, 1);
             }
 
