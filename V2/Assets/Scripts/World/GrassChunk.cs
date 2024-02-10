@@ -49,7 +49,7 @@ public class GrassChunk
         foreach (Vector2 p in points) {
             Vector3 o = (chunk_offset + new Vector3(p.x, 1000, p.y) + grass_chunk_offset);
 
-            commands[count] = new RaycastCommand(o, Vector3.down, QueryParameters.Default);
+            commands[count] = new RaycastCommand(o, Vector3.down, QueryParameters.Default, distance: 2000f);
 
             count++;
         }

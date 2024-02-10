@@ -20,6 +20,7 @@ public class WorldGenerator : MonoBehaviour
     [HideInInspector] public int chunk_texture_size_squared;
     [HideInInspector] public int CHUNK_POS_OFFSET_CONST;                  // CONST * OFFSET = WORLDPOS
     [HideInInspector] public int CHUNK_POS_OFFSET_CONST_ABS;              // 
+    [HideInInspector] public float CHUNK_POS_OFFSET_CONST_RECIP;
     [HideInInspector] public List<Chunk> loaded_chunks;                   // Stores all loaded chunks
     [Range(1,6)]
     public int lod = 6;                                 // Amount of vertices skipped on calculation
@@ -49,6 +50,7 @@ public class WorldGenerator : MonoBehaviour
 
         this.CHUNK_POS_OFFSET_CONST = (chunk_vertex_length - 1) * chunk_step_size;
         this.CHUNK_POS_OFFSET_CONST_ABS = (chunk_vertex_length * chunk_step_size);
+        this.CHUNK_POS_OFFSET_CONST_RECIP = 1f / (float) CHUNK_POS_OFFSET_CONST;
 
         chunk_grass_subdivision_offset = CHUNK_POS_OFFSET_CONST / chunk_grass_subdivisions_length;
 

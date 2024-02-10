@@ -30,8 +30,8 @@ public class PlainsBiome : Biome
     public override TextureContainer getTextureContainer() {
         return TextureReference.Instance.grass_plains_container;
     }
-    public override GameObject getRandomStructure() {
-        return structures[Random.RandomRange(0, structures.Length - 1)];
+    public override GameObject getStructure(int hash) {
+        return structures[PseudoRandom.Instance.Generate((uint)hash, (uint)hash) % (structures.Length - 1)];
     }
     public override float getStructureRadius() {
         return 200;

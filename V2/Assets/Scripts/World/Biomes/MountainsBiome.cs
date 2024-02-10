@@ -103,7 +103,7 @@ public class MountainsBiome : Biome
     public override TextureContainer getTextureContainer() {
         return TextureReference.Instance.stone_container;
     }
-    public override GameObject getRandomStructure() {
+    public override GameObject getStructure(int hash) {
         return null;
     }
     public override float getStructureRadius() {

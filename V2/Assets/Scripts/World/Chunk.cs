@@ -9,6 +9,8 @@ using System.Linq;
 using Unity.Collections;
 using System.Threading.Tasks;
 using UnityEngine.UIElements;
+using System.Drawing;
+using Color = UnityEngine.Color;
 
 public class Chunk : MonoBehaviour {
     public ChunkData data;
@@ -63,9 +65,13 @@ public class Chunk : MonoBehaviour {
             await loadStructureNoise();
         });
 
+        await Task.Run(async () => {
+            await calculateStructurePositions();
+        });
+
         await loadStructures();
 
-        await calculateGrassChunks();
+        //await calculateGrassChunks();
 
         
     }
@@ -398,7 +404,7 @@ public class Chunk : MonoBehaviour {
         structureNoise.Add(one);
         structureNoise.Add(two);
     }
-    private async Task loadStructures() {
+    private async Task loadStructuresV1() {
         List<Vector2> points = new PoissonDiskSampling(WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, WorldGenerator.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()).Sample(data.offset.x, data.offset.y);
 
 
@@ -419,6 +425,84 @@ public class Chunk : MonoBehaviour {
         }
 
         foreach (SamplePoint sample in samples) {
+            sample.placeObject(this);
+        }
+    }
+    private async Task loadStructuresV2() {
+        List<Vector2> points = new PoissonDiskSampling(
+            WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST,
+            WorldGenerator.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()
+        ).Sample(data.offset.x, data.offset.y);
+
+        List<SamplePoint> samples = new List<SamplePoint>();
+
+        // Define a list to store raycast commands
+        var commands = new NativeArray<RaycastCommand>(points.Count, Allocator.TempJob);
+        var results = new NativeArray<RaycastHit>(points.Count, Allocator.TempJob);
+
+        // Fill the raycast command array
+        for (int i = 0; i < points.Count; i++) {
+            Vector3 worldPos = data.offset + new Vector3(points[i].x, 1000, points[i].y);
+            float blendStrength = WorldGenerator.Instance.biome_manager.getBlendStrengthAtPoint(worldPos.x, worldPos.z);
+
+            // Filter out points too close to biome boundary
+            if (blendStrength >= 0.75f) {
+                commands[i] = new RaycastCommand(worldPos, Vector3.down, QueryParameters.Default);
+            }
+        }
+
+        // Schedule the raycast job
+        JobHandle handle = RaycastCommand.ScheduleBatch(commands, results, 1, default(JobHandle));
+        handle.Complete();
+
+        // Process the results and create sample points
+        for (int i = 0; i < results.Length; i++) {
+            if (results[i].collider != null) {
+                Vector2 point = points[i];
+                samples.Add(new SamplePoint(results[i].point, point, data.biomes, this));
+            }
+        }
+
+        // Dispose of native arrays
+        commands.Dispose();
+        results.Dispose();
+
+        // Place objects based on the sample points
+        foreach (SamplePoint sample in samples) {
+            sample.placeObject(this);
+        }
+    }
+    private async Task calculateStructurePositions() {
+        List<Vector2> points = new PoissonDiskSampling(
+            WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST,
+            WorldGenerator.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()
+        ).Sample(data.offset.x, data.offset.y);
+
+        List<SamplePoint> valid_points = new List<SamplePoint>();
+
+        float length_recip = 1f / (float) WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
+
+        foreach (Vector2 p in points) {
+            Vector3 world_pos = data.offset + new Vector3(p.x, 0, p.y);
+
+            // Filter out if too close to biome boundary
+            float blend_strength = WorldGenerator.Instance.biome_manager.getBlendStrengthAtPoint(world_pos.x, world_pos.z);
+            if (blend_strength < 0.75f) continue;
+
+            int vertex_x = Mathf.RoundToInt(p.x * length_recip);
+            int vertex_z = Mathf.RoundToInt(p.y * length_recip);
+
+            float y_pos = data.vertices[vertex_x + vertex_z * WorldGenerator.Instance.chunk_vertex_length].y;
+
+            world_pos.y = y_pos;
+
+            valid_points.Add(new SamplePoint(world_pos, p, data.biomes, this));
+        }
+
+        data.structures = valid_points;
+    }
+    private async Task loadStructures() {
+        foreach (SamplePoint sample in data.structures) {
             sample.placeObject(this);
         }
     }

@@ -83,7 +83,7 @@ public class LakeBiome : Biome
     public override TextureContainer getTextureContainer() {
         return TextureReference.Instance.sand_desert_container;
     }
-    public override GameObject getRandomStructure() {
+    public override GameObject getStructure(int hash) {
         return null;
     }
     public override float getStructureRadius() {

@@ -118,7 +118,7 @@ public class PoissonDiskSampling {
     }
 }
 
-class SamplePoint {
+public class SamplePoint {
     Vector3 world_point;
     Vector2 point;
     Biome biome;
@@ -131,14 +131,14 @@ class SamplePoint {
 
     private void calculateClosestBiome(Biome[,] biomes, Chunk chunk) {
         try {
-            this.biome = chunk.data.biomes[Mathf.FloorToInt(point.x / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST), Mathf.FloorToInt(point.y / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST)];
+            this.biome = chunk.data.biomes[Mathf.FloorToInt(point.x * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST_RECIP), Mathf.FloorToInt(point.y * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST_RECIP)];
         } catch (IndexOutOfRangeException e) {
             Debug.Log("Error while referencing : " + Mathf.FloorToInt(point.x) + ", " + Mathf.FloorToInt(point.y));
         }
     }
 
     public void placeObject(Chunk chunk) {
-        GameObject o = biome.getRandomStructure();
+        GameObject o = biome.getStructure(world_point.GetHashCode());
 
         if (o == null) return;
 
