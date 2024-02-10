@@ -144,7 +144,7 @@ class SamplePoint {
 
         o = GameObject.Instantiate(o);
         
-        o.transform.parent = chunk.chunk.transform;
+        o.transform.parent = chunk.gameObject.transform;
 o.transform.position = world_point;
     }
 }

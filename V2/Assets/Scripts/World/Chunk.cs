@@ -10,9 +10,7 @@ using Unity.Collections;
 using System.Threading.Tasks;
 using UnityEngine.UIElements;
 
-public class Chunk {
-    public GameObject chunk;
-
+public class Chunk : MonoBehaviour {
     public ChunkData data;
     public MeshFilter meshFilter;
     public MeshCollider meshCollider;
@@ -31,65 +29,51 @@ public class Chunk {
         run_async();
     }
 
-    public Chunk(Vector3 offset, int lod, WorldRenderer renderer) {
+    public void InitialiseScript(Vector3 offset, int lod, WorldRenderer renderer) {
         data = new ChunkData(offset, lod);
 
         run_async();
-
-        //renderer.loaded_chunks[i, j] = this;
     }
-    public Chunk(Vector3 offset, int lod, bool t) {
-        data = new ChunkData(offset, lod);
-
-        calculateVertices();
-        calculateTriangles();
-        calculateUv();
-        calculateNormals();
-        calculateTextureV3();
-        applyMesh();
-
-        loadStructureNoise();
-        loadStructures();
-
-        calculateGrassChunks();
-    }
-
 
     #region Chunk Loading
     public async void run_async() {
-        await Task.Run(() => calculateVertices());
-        await Task.Run(() => calculateTriangles());
-        await Task.Run(() => calculateUv());
-        await Task.Run(() => calculateNormals());
-        await Task.Run(() => calculateTextureV3());
-        await Task.Run(() => applyMesh());
-        await Task.Run(() => loadStructureNoise());
-        await Task.Run(() => loadStructures());
-        await Task.Run(() => calculateGrassChunks());
+        await Task.Run(async () => {
+            await calculateVertices();
+        });
 
-    }
-    public IEnumerator RunMethodsPerFrame() {
-        yield return RunMethodAndYield(calculateVertices);
-        yield return RunMethodAndYield(calculateTriangles);
-        yield return RunMethodAndYield(calculateUv);
-        yield return RunMethodAndYield(calculateNormals);
-        yield return RunMethodAndYield(calculateTextureV3);
-        yield return RunMethodAndYield(applyMesh);
-        yield return RunMethodAndYield(loadStructureNoise);
-        yield return RunMethodAndYield(loadStructures);
-        yield return RunMethodAndYield(calculateGrassChunks);
-    }
-    private IEnumerator RunMethodAndYield(Action method) {
-        method?.Invoke(); // Invoke the method if it's not null
+        await Task.Run(async () => {
+            await calculateTriangles();
+        });
 
-        // Wait for the end of the frame
-        yield return null;
+        await Task.Run(async () => {
+            await calculateUv();
+        });
+
+        await Task.Run(async () => {
+            await calculateNormals();
+        });
+
+        await Task.Run(async () => {
+            await calculateTextureV3();
+        });
+
+        await applyMesh();
+
+        await Task.Run(async () => {
+            await loadStructureNoise();
+        });
+
+        await loadStructures();
+
+        await calculateGrassChunks();
+
+        
     }
 
     #endregion
 
     #region Chunk Calculations
-    private void calculateVertices() {
+    private async Task calculateVertices() {
         #region TimeLog
         TimeLogger.Instance.vertexTimer.startTimer();
         #endregion
@@ -139,9 +123,7 @@ public class Chunk {
         TimeLogger.Instance.vertexTimer.stopTimer();
         #endregion
     }
-
-
-    private void calculateTriangles() {
+    private async Task calculateTriangles() {
         #region TimeLog
         TimeLogger.Instance.triangleTimer.startTimer();
         #endregion
@@ -183,7 +165,7 @@ public class Chunk {
     }
     
     // We can easily change this to parallel
-    private void calculateUv() {
+    private async Task calculateUv() {
         #region TimeLog
         TimeLogger.Instance.uvTimer.startTimer();
         #endregion
@@ -202,7 +184,7 @@ public class Chunk {
         TimeLogger.Instance.uvTimer.stopTimer();
         #endregion
     }
-    private void calculateTextureV3() {
+    private async Task calculateTextureV3() {
         #region TimeLog
         TimeLogger.Instance.textureTimer.startTimer();
         #endregion
@@ -387,15 +369,7 @@ public class Chunk {
         this.prodominantBiome = current_max;
         this.prodominantMaterial = WorldGenerator.Instance.biome_manager.getBiomeFromName(current_max).getTextureContainer();
     }
-    private void applyMesh() {
-        this.chunk = new GameObject("chunk", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
-        chunk.transform.position = data.offset;
-        this.meshFilter = chunk.GetComponent<MeshFilter>();
-        this.meshCollider = chunk.GetComponent<MeshCollider>();
-        this.meshRenderer = chunk.GetComponent<MeshRenderer>();
-
-        meshFilter.mesh.Clear();
-
+    private async Task applyMesh() {
         meshFilter.mesh.vertices = data.vertices;
         meshFilter.mesh.triangles = data.triangles;
         meshFilter.mesh.uv = data.uv;
@@ -483,7 +457,7 @@ public class Chunk {
 
         return total;
     }
-    private void calculateNormals() {
+    private async Task calculateNormals() {
         TimeLogger.Instance.normalCalcTimer.startTimer();
 
         Vector3[] normals = new Vector3[data.vertices.Length];
@@ -516,7 +490,7 @@ public class Chunk {
     #endregion
 
     #region Structures
-    private void loadStructureNoise() {
+    private async Task loadStructureNoise() {
         structureNoise = new List<NoiseMap>();
 
         NoiseMap one = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, 0.0005f);
@@ -528,7 +502,7 @@ public class Chunk {
         structureNoise.Add(one);
         structureNoise.Add(two);
     }
-    private void loadStructures() {
+    private async Task loadStructures() {
         List<Vector2> points = new PoissonDiskSampling(WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, WorldGenerator.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()).Sample(data.offset.x, data.offset.y);
 
 
@@ -640,7 +614,7 @@ public class Chunk {
     }
     
     
-    public void calculateGrassChunks() {
+    public async Task calculateGrassChunks() {
         TimeLogger.Instance.grassChunkTimer.startTimer();
 
         GrassChunk[,] gChunks = new GrassChunk[WorldGenerator.Instance.chunk_grass_subdivisions_length, WorldGenerator.Instance.chunk_grass_subdivisions_length];

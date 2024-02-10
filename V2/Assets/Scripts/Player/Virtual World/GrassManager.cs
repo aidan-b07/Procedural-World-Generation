@@ -33,7 +33,7 @@ public class GrassManager : MonoBehaviour
     }
     private void Update() {
         //TimeLogger.Instance.grassChunkTimer.startTimer();
-        LoadGrassFrameV3();
+        //LoadGrassFrameV3();
         //TimeLogger.Instance.grassChunkTimer.stopTimer();
         //TimeLogger.Instance.grassChunkTimer.printMessage();
     }
