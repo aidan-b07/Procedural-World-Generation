@@ -73,26 +73,6 @@ public class WorldGenerator : MonoBehaviour
             Instance = this;
         }
     }
-    private void loadMap() {
-        for (int x = -map_size; x < map_size; x++) {
-            for(int z = -map_size; z < map_size; z++) {
-                int[] vals = getOffsetFromIndex(x, z);
-                Vector3 chunk_offset = new Vector3(vals[0], 0, vals[1]);
-
-                // ADD BNACK loaded_chunks.Add(new Chunk(chunk_offset, lod));
-            }
-        }
-
-        TimeLogger.Instance.vertexTimer.printMessage();
-        TimeLogger.Instance.triangleTimer.printMessage();
-        TimeLogger.Instance.uvTimer.printMessage();
-        TimeLogger.Instance.textureTimer.printMessage();
-        TimeLogger.Instance.textureTimer_calculation.printMessage();
-        TimeLogger.Instance.textureTimer_data.printMessage();
-        TimeLogger.Instance.blendNoiseTimer.printMessage();
-        TimeLogger.Instance.blendNoiseTimer_biome.printMessage();
-        TimeLogger.Instance.blendNoiseTimer_iteration.printMessage();
-    }
 
     // Get the world offset position from the offset index
     public int[] getOffsetFromIndex(int x, int z) {
@@ -119,14 +99,10 @@ public class WorldGenerator : MonoBehaviour
         NoiseMap one = new NoiseMap(FastNoiseLite.NoiseType.ValueCubic, 500f, 0.0005f);
         NoiseMap two = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 100f, 0.001f);
         NoiseMap three = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 10f, 0.005f);
-        NoiseMap four = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 4000f, 0.00005f);
-        //four.setAbsolute(true);
         
-
         global_noise_maps.Add(one);
         global_noise_maps.Add(two);
         global_noise_maps.Add(three);
-        //global_noise_maps.Add(four);
     }
 
 }

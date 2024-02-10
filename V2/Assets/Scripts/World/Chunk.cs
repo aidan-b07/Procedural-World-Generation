@@ -54,7 +54,7 @@ public class Chunk : MonoBehaviour {
         });
 
         await Task.Run(async () => {
-            await calculateTextureV3();
+            await calculateTexture();
         });
 
         await applyMesh();
@@ -184,7 +184,7 @@ public class Chunk : MonoBehaviour {
         TimeLogger.Instance.uvTimer.stopTimer();
         #endregion
     }
-    private async Task calculateTextureV3() {
+    private async Task calculateTexture() {
         #region TimeLog
         TimeLogger.Instance.textureTimer.startTimer();
         #endregion
@@ -264,110 +264,6 @@ public class Chunk : MonoBehaviour {
         #region TimeLog
         TimeLogger.Instance.textureTimer.stopTimer();
         #endregion
-    }
-
-    private bool checkEdgeStrength() {
-
-        // Get initial biome to compare others to
-        Biome initial_biome = data.biomes[0, 0];
-
-        // Check bottom row
-        for (int i = 1; i < WorldGenerator.Instance.chunk_vertex_length; i++) {
-            Biome biome = data.biomes[i, 0];
-
-            if (biome.GetType() != initial_biome.GetType()) {
-                return false;
-            }
-        }
-
-        // Check top row
-        for (int i = 0; i < WorldGenerator.Instance.chunk_vertex_length; i++) {
-            Biome biome = data.biomes[i, WorldGenerator.Instance.chunk_vertex_length - 1];
-
-            if (biome.GetType() != initial_biome.GetType()) {
-                return false;
-            }
-        }
-
-        // Check left column
-        for (int j = 1; j < WorldGenerator.Instance.chunk_vertex_length - 1; j++) {
-            Biome biome = data.biomes[0, j];
-
-            if (biome.GetType() != initial_biome.GetType()) {
-                return false;
-            }
-        }
-
-        // Check right column
-        for (int j = 1; j < WorldGenerator.Instance.chunk_vertex_length - 1; j++) {
-            Biome biome = data.biomes[WorldGenerator.Instance.chunk_vertex_length - 1, j];
-
-            if (biome.GetType() != initial_biome.GetType()) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-    private void getBiomeCount() {
-
-        // Get initial biome to compare others to
-        Dictionary<string, int> count = new Dictionary<string, int>();
-
-        // Check bottom row
-        for (int i = 1; i < WorldGenerator.Instance.chunk_vertex_length; i++) {
-            Biome biome = data.biomes[i, 0];
-
-            if (count.ContainsKey(biome.getName())) {
-                count[biome.getName()]++;
-            } else {
-                count.Add(biome.getName(), 1);
-            }
-        }
-
-        // Check top row
-        for (int i = 0; i < WorldGenerator.Instance.chunk_vertex_length; i++) {
-            Biome biome = data.biomes[i, WorldGenerator.Instance.chunk_vertex_length - 1];
-
-            if (count.ContainsKey(biome.getName())) {
-                count[biome.getName()]++;
-            } else {
-                count.Add(biome.getName(), 1);
-            }
-        }
-
-        // Check left column
-        for (int j = 1; j < WorldGenerator.Instance.chunk_vertex_length - 1; j++) {
-            Biome biome = data.biomes[0, j];
-
-            if (count.ContainsKey(biome.getName())) {
-                count[biome.getName()]++;
-            } else {
-                count.Add(biome.getName(), 1);
-            }
-        }
-
-        // Check right column
-        for (int j = 1; j < WorldGenerator.Instance.chunk_vertex_length - 1; j++) {
-            Biome biome = data.biomes[WorldGenerator.Instance.chunk_vertex_length - 1, j];
-            if (count.ContainsKey(biome.getName())) {
-                count[biome.getName()]++;
-            } else {
-                count.Add(biome.getName(), 1);
-            }
-        }
-
-        int a = 0;
-        string current_max = "";
-        foreach (string s in count.Keys) {
-            if (count[s] > a) {
-                a = count[s];
-                current_max = s;
-            }
-        }
-
-        this.prodominantBiome = current_max;
-        this.prodominantMaterial = WorldGenerator.Instance.biome_manager.getBiomeFromName(current_max).getTextureContainer();
     }
     private async Task applyMesh() {
         meshFilter.mesh.vertices = data.vertices;
@@ -526,94 +422,9 @@ public class Chunk : MonoBehaviour {
             sample.placeObject(this);
         }
     }
-    private float getStructureNoiseAtPoint(Vector3 world_pos) {
-        float val = 0;
-
-        foreach (NoiseMap map in structureNoise) {
-            val += map.getNoiseAtPosition(world_pos.x, world_pos.z);
-        }
-
-        val /= (float)structureNoise.Count;
-
-        return val;
-    }
     #endregion
 
-    #region Grass
-
-    [Obsolete("No longer use whole chunk positions - now use grass chunks")]
-    public void calculateGrassPositions() {
-        List<Vector2> points = new PoissonDiskSampling(WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 10f).Sample(data.offset);
-        Debug.Log(points.Count);
-
-        List<Vector3> samples = new List<Vector3>();
-
-        foreach (Vector2 p in points) {
-        if (samples.Count > 1000) break;
-            Vector3 world_pos = data.offset + new Vector3(p.x, 1000, p.y);
-
-            RaycastHit hit;
-            if (Physics.Raycast(world_pos, Vector3.down, out hit)) {
-                samples.Add(hit.point + new Vector3(0, 5, 0));
-            }
-        }
-
-        List<Matrix4x4> batch = new List<Matrix4x4>();
-
-        foreach(Vector3 position in samples) {
-            batch.Add(Matrix4x4.TRS(position, Quaternion.EulerRotation(0, 0, 0), new Vector3(1, 10, 1)));
-        }
-
-        //data.grass_positions = batch;
-    }
-
-    [Obsolete("No longer use whole chunk positions - now use grass chunks")]
-    public void calculateGrassPositionsV2() {
-        data.grass_batches = new List<List<Matrix4x4>>();
-
-        List<Vector2> points = new PoissonDiskSampling(WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 20f).Sample(data.offset);
-
-        var commands = new NativeArray<RaycastCommand>(points.Count, Allocator.TempJob);
-        var results = new NativeArray<RaycastHit>(points.Count, Allocator.TempJob);
-
-        // Create commands
-        int count = 0;
-        foreach(Vector2 p in points) {
-            Vector3 o = (data.offset + new Vector3(p.x, 1000, p.y));
-
-            commands[count] = new RaycastCommand(o, Vector3.down, QueryParameters.Default);
-
-            count++;
-        }
-
-        JobHandle handle = RaycastCommand.ScheduleBatch(commands, results, 1, 1, default(JobHandle));
-        handle.Complete();
-
-        commands.Dispose();
-
-        int added_matrices = 0;
-        data.grass_batches.Add(new List<Matrix4x4>());
-
-        foreach (var hit in results) {
-            if (hit.collider == null) continue;
-            if (added_matrices > 1000) {
-                data.grass_batches.Add(new List<Matrix4x4>());
-            }
-
-            int hash = hit.point.GetHashCode();
-            int z_roation = hash % 360;
-
-            // Note the Vector3 position offset y = scale.z * 0.005
-            data.grass_batches[data.grass_batches.Count - 1].Add(Matrix4x4.TRS(hit.point + new Vector3(0, 25, 0), Quaternion.Euler(90, 0, z_roation), new Vector3(4500, 500, 7500)));
-            added_matrices++;
-        }
-        
-        results.Dispose();
-
-        Debug.Log("Positions calculated: " + data.grass_batches.Count);
-    }
-    
-    
+    #region Grass    
     public async Task calculateGrassChunks() {
         TimeLogger.Instance.grassChunkTimer.startTimer();
 
