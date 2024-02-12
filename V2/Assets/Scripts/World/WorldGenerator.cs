@@ -9,6 +9,7 @@ public class WorldGenerator : MonoBehaviour
 {
     public static WorldGenerator Instance;
 
+    public GameObject test_object;
     // World Variables
     public int chunk_vertex_length = 64;                // Number of vertices along one length of a chunk
     public int chunk_vertex_count;                      // Total number of vertices in one chunk

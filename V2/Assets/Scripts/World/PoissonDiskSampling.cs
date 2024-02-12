@@ -119,7 +119,7 @@ public class PoissonDiskSampling {
 }
 
 public class SamplePoint {
-    Vector3 world_point;
+    public Vector3 world_point;
     Vector2 point;
     Biome biome;
 
@@ -146,5 +146,15 @@ public class SamplePoint {
         
         o.transform.parent = chunk.gameObject.transform;
 o.transform.position = world_point;
+    }
+    public void placeTestObject(Chunk chunk) {
+        GameObject o = WorldGenerator.Instance.test_object;
+
+        if (o == null) return;
+
+        o = GameObject.Instantiate(o);
+
+        o.transform.parent = chunk.gameObject.transform;
+        o.transform.position = world_point;
     }
 }

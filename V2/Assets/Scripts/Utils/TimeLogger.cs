@@ -21,6 +21,11 @@ public class TimeLogger : MonoBehaviour
     public Timer grassChunkTimer;
     public Timer normalCalcTimer;
 
+    public Timer grass_chunk_points;
+    public Timer grass_chunk_hits;
+    public Timer grass_chunk_valid;
+    public Timer grass_chunk_batch;
+
     public TimeLogger () {
         initialiseScript();
         initialiseTimers();
@@ -47,6 +52,11 @@ public class TimeLogger : MonoBehaviour
         chunkTimer = new Timer("Chunk");
         grassChunkTimer = new Timer("Grass Chunk");
         normalCalcTimer = new Timer("Normal Calculation");
+
+        grass_chunk_valid = new Timer("GC - Validate");
+        grass_chunk_batch = new Timer("GC - Batch");
+        grass_chunk_hits = new Timer("GC - Hits");
+        grass_chunk_points = new Timer("GC - Points");
     }
 
     public class Timer {

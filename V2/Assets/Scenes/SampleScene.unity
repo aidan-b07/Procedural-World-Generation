@@ -246,7 +246,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!65 &554443472
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -677,6 +677,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   point: {fileID: 488028152}
   point2: {fileID: 1624550302}
+  chunk_prefab: {fileID: 5067692985194942113, guid: edd75352b2e86c64cb139ae7d6fef085, type: 3}
 --- !u!114 &968247829
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -727,6 +728,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0509b6d9ce123cd4ba3c22b80c37d064, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  test_object: {fileID: 3522471069069271417, guid: 2e7d227ce87ad084a9a70eceb38133fe, type: 3}
   chunk_vertex_length: 64
   chunk_vertex_count: 0
   chunk_triangle_count: 0
@@ -737,8 +739,10 @@ MonoBehaviour:
   chunk_texture_size_squared: 0
   CHUNK_POS_OFFSET_CONST: 0
   CHUNK_POS_OFFSET_CONST_ABS: 0
+  CHUNK_POS_OFFSET_CONST_RECIP: 0
+  loaded_chunks: []
   lod: 2
-  map_size: 3
+  map_size: 4
   global_noise_maps: []
   seed: -1
   biome_manager: {fileID: 0}
