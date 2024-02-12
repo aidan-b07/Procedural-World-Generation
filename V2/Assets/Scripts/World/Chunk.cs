@@ -69,7 +69,7 @@ public class Chunk : MonoBehaviour {
 
         await loadStructures();
 
-        await calculateGrassChunks();
+        //await calculateGrassChunks();
 
         /*
         TimeLogger.Instance.grass_chunk_batch.printMessage();

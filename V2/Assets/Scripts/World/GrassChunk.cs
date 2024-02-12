@@ -128,9 +128,9 @@ public class GrassChunk {
         List<Vector3> valid_hits = new List<Vector3>();
 
         foreach (var hit in hits) {
-            if (hit.collider != null) {
+            if (hit.collider == null) continue;
+            if (Vector3.Angle(Vector3.up, hit.normal) > 40) continue;
                 valid_hits.Add(hit.point);
-            }
         }
 
         Debug.Log(valid_hits.Count + " valid hits / " + hits.Length + " total hits");

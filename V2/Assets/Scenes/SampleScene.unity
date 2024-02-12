@@ -678,6 +678,7 @@ MonoBehaviour:
   point: {fileID: 488028152}
   point2: {fileID: 1624550302}
   chunk_prefab: {fileID: 5067692985194942113, guid: edd75352b2e86c64cb139ae7d6fef085, type: 3}
+  _chunk_position: {x: 0, y: 0, z: 0}
 --- !u!114 &968247829
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -742,7 +743,7 @@ MonoBehaviour:
   CHUNK_POS_OFFSET_CONST_RECIP: 0
   loaded_chunks: []
   lod: 2
-  map_size: 4
+  map_size: 2
   global_noise_maps: []
   seed: -1
   biome_manager: {fileID: 0}
