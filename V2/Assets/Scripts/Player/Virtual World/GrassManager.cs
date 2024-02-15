@@ -15,7 +15,12 @@ public class GrassManager : MonoBehaviour
     [SerializeField] Color color_bottom;
     [SerializeField] Color color_base;
     [SerializeField] int[] color_transitions = { 5, 15, 60, 70, 85, 95 };
-    [SerializeField] float radius = 200;
+    [SerializeField] int load_radius = 2;
+    private float load_radius_calced;
+    [SerializeField] int unload_radius = 10;
+    private float unload_radius_calced;
+    [SerializeField] int parent_chunk_calculations_radius = 1;
+    private float parent_chunk_calculations_radius_calced;
     [SerializeField] float animation_speed = 10;
     [SerializeField] int lod_multiplier;
     [SerializeField] float culling_boundary_tolerance = 0.2f;
@@ -32,21 +37,28 @@ public class GrassManager : MonoBehaviour
         this.main_cam = Camera.main;
     }
     private void Update() {
+        this.load_radius_calced = load_radius * WorldGenerator.Instance.chunk_grass_subdivision_offset;
+        this.unload_radius_calced = unload_radius * WorldGenerator.Instance.chunk_grass_subdivision_offset;
+        this.parent_chunk_calculations_radius_calced = parent_chunk_calculations_radius * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
+
         //TimeLogger.Instance.grassChunkTimer.startTimer();
-        //LoadGrassFrameV3();
+        List<Chunk> chunks_to_load = updateChunkCalculations();
+        LoadGrassFrameV3(chunks_to_load);
         //TimeLogger.Instance.grassChunkTimer.stopTimer();
         //TimeLogger.Instance.grassChunkTimer.printMessage();
     }
     
-    public void LoadGrassFrameV3() {
-        List<Chunk> chunks = associated_renderer.getLoadedChunksInRadius(1);
-
+    public void LoadGrassFrameV3(List<Chunk> chunks) {
+        Vector3 player_grass_chunk_position = associated_renderer.floorToGrassChunkPosition();
         foreach (Chunk chunk in chunks) {
-            List<GrassChunk> grass_chunks_in_range = chunk.getGrassChunksInRadius(new Vector2(transform.position.x, transform.position.z), radius);
+            foreach (GrassChunk gc in chunk.data.grass_chunks) {
+                
+                // Get grass chunks in range
+                float distance_x = player_grass_chunk_position.x - gc.world_position.x;
+                float distance_z = player_grass_chunk_position.z - gc.world_position.z;
+                float distance_sqr = distance_x * distance_x + distance_z * distance_z;
+                if (distance_sqr > load_radius_calced * load_radius_calced) continue;
 
-            if (grass_chunks_in_range.Count == 0) continue;
-
-            foreach (GrassChunk gc in grass_chunks_in_range) {
                 Vector3 viewSpacePosition = main_cam.WorldToViewportPoint(gc.world_position);
                 if (!IsInCameraView(viewSpacePosition)) continue;
 
@@ -60,11 +72,67 @@ public class GrassManager : MonoBehaviour
         }
     }
 
+    private List<Chunk> updateChunkCalculations() {
+        List<Chunk> chunks_to_load = new List<Chunk>();
+
+        // Get the player's chunk position
+        Vector3 player_chunk_position = associated_renderer.floorToChunkPosition();
+
+        // Iterate through loaded chunks
+        foreach (Vector3 chunk_position in associated_renderer.loaded_chunks.Keys) {
+            // Calculate distances
+            float distance_x = player_chunk_position.x - chunk_position.x;
+            float distance_z = player_chunk_position.z - chunk_position.z;
+
+            // Calculate squared distance
+            float distance_sqr = distance_x * distance_x + distance_z * distance_z;
+
+            // Get the chunk at the current position
+            Chunk chunk = associated_renderer.loaded_chunks[chunk_position];
+
+            // Check if chunk should be loaded or unloaded
+            if (distance_sqr <= parent_chunk_calculations_radius_calced * parent_chunk_calculations_radius_calced) {
+                // Load grass if not already loaded
+                if (!chunk.data.isGrassLoaded()) {
+                    chunk.calculateGrassChunks();
+                }
+
+                // Add chunk to load list
+                chunks_to_load.Add(chunk);
+
+                // Enable debug highlight
+                //chunk.data.debug_highlight = true;
+            } else if (distance_sqr >= unload_radius_calced * unload_radius_calced) {
+                // Unload grass if loaded
+                if (associated_renderer.loaded_chunks[chunk_position].data.isGrassLoaded()) {
+                    associated_renderer.loaded_chunks[chunk_position].unloadGrassChunks();
+                }
+
+                // Disable debug highlight
+                chunk.data.debug_highlight = false;
+            } else {
+                // Disable debug highlight
+                chunk.data.debug_highlight = false;
+            }
+        }
+
+        return chunks_to_load;
+    }
+
+
     private bool IsInCameraView(Vector3 viewSpacePosition) {
         // Check if view space position is within camera view frustum
         return viewSpacePosition.x >= 0 - culling_boundary_tolerance && viewSpacePosition.x <= 1 + culling_boundary_tolerance &&
                viewSpacePosition.y >= 0 - culling_boundary_tolerance && viewSpacePosition.y <= 1  + culling_boundary_tolerance &&
                viewSpacePosition.z > 0 - culling_boundary_tolerance; // Check if object is in front of the camera
+    }
+    void OnDrawGizmosSelected() {
+        // Draw a semitransparent red cube at the transforms position
+        Gizmos.color = new Color(1, 0, 0, 0.2f);
+        Gizmos.DrawSphere(transform.position, load_radius_calced * 2);
+
+        Gizmos.color = new Color(0, 1, 0, 0.2f);
+        Gizmos.DrawSphere(transform.position, load_radius_calced * 2);
     }
 }
 

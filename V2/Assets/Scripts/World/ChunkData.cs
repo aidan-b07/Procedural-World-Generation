@@ -5,6 +5,7 @@ using UnityEngine;
 
 public class ChunkData : MonoBehaviour
 {
+    // Chunk fundumentals
     public Vector3 offset;
     public Vector3[] vertices;
     public int[] triangles;
@@ -12,6 +13,10 @@ public class ChunkData : MonoBehaviour
     public Vector3[] normals;
     public Biome[,] biomes;
     public float[,] local_noise;        // Stores the noise calculated excluding the global noise. Useful for textures
+    public bool isLoaded = false;
+    public bool debug_highlight = false;
+
+    // Structures + foliage
     public List<List<Matrix4x4>> grass_batches;   // Stores the positions for grass
     public GrassChunk[,] grass_chunks;
     public List<SamplePoint> structures;
@@ -39,5 +44,10 @@ public class ChunkData : MonoBehaviour
         }
 
         return s;
+    }
+
+    public bool isGrassLoaded() {
+        if (grass_chunks == null) return false;
+        return true;
     }
 }

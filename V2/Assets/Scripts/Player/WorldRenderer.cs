@@ -17,7 +17,9 @@ public class WorldRenderer : MonoBehaviour
     // Reference vars
     private PlayerScript player;
 
+    [HideInInspector]
     public Vector3 _chunk_position;
+    [HideInInspector]
     public Dictionary<Vector3, Chunk> loaded_chunks = new Dictionary<Vector3, Chunk>();
 
     void Awake() {
@@ -28,20 +30,6 @@ public class WorldRenderer : MonoBehaviour
     }
 
     void Update() {
-
-        /* Used to verify chunk loading
-        string s = "";
-        for(int i = 0; i < WorldGenerator.Instance.map_size * 2 + 1; i++) {
-            s = s + "[ ";
-            for (int j = 0; j < WorldGenerator.Instance.map_size * 2 + 1; j++) {
-                if (loaded_chunks[i, j] == null) s = s + "N ";
-                else s = s + "V ";
-            }
-            s = s + "]\n";
-        }
-        Debug.Log(s);
-        */
-
         updateChunks();
     }
 
@@ -85,13 +73,19 @@ public class WorldRenderer : MonoBehaviour
     }
 
     #region Array Utils
-    private Vector3 floorToChunkPosition() {
-        float x = ((int) (transform.position.x / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST)) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
-        float z = ((int)(transform.position.z / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST)) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
+    public Vector3 floorToChunkPosition() {
+        float x = (Mathf.FloorToInt(transform.position.x / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST)) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
+        float z = (Mathf.FloorToInt(transform.position.z / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST)) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
+        return new Vector3(x, 0, z);
+    }
+    public Vector3 floorToGrassChunkPosition() {
+        Vector3 chunk_pos = floorToChunkPosition();
+
+        float x = Mathf.FloorToInt((transform.position.x - chunk_pos.x) / WorldGenerator.Instance.chunk_grass_subdivision_offset) * WorldGenerator.Instance.chunk_grass_subdivision_offset + chunk_pos.x;
+        float z = Mathf.FloorToInt((transform.position.z - chunk_pos.z) / WorldGenerator.Instance.chunk_grass_subdivision_offset) * WorldGenerator.Instance.chunk_grass_subdivision_offset + chunk_pos.z;
         return new Vector3(x, 0, z);
     }
     #endregion
-
 
     #region API
     public List<Chunk> getLoadedChunksInRadius(int radius) {

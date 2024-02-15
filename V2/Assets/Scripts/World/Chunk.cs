@@ -61,6 +61,8 @@ public class Chunk : MonoBehaviour {
 
         await applyMesh();
 
+        data.isLoaded = true;
+
         await Task.Run(async () => {
             await loadStructureNoise();
         });
@@ -69,14 +71,15 @@ public class Chunk : MonoBehaviour {
 
         await loadStructures();
 
-        //await calculateGrassChunks();
-
         /*
         TimeLogger.Instance.grass_chunk_batch.printMessage();
         TimeLogger.Instance.grass_chunk_hits.printMessage();
         TimeLogger.Instance.grass_chunk_points.printMessage();
         TimeLogger.Instance.grass_chunk_valid.printMessage();
         */
+    }
+    public async void calculate_grass_async() {
+        await calculateGrassChunks();
     }
 
     #endregion
@@ -172,7 +175,7 @@ public class Chunk : MonoBehaviour {
         TimeLogger.Instance.triangleTimer.stopTimer();
         #endregion
     }
-    
+
     // We can easily change this to parallel
     private async Task calculateUv() {
         #region TimeLog
@@ -462,13 +465,13 @@ public class Chunk : MonoBehaviour {
         JobHandle handle = RaycastCommand.ScheduleBatch(commands, results, 1, default(JobHandle));
         handle.Complete();
 
-            // Process the results and create sample points
-            for (int i = 0; i < results.Length; i++) {
-                if (results[i].collider != null) {
-                    Vector2 point = points[i];
-                    samples.Add(new SamplePoint(results[i].point, point, data.biomes, this));
-                }
+        // Process the results and create sample points
+        for (int i = 0; i < results.Length; i++) {
+            if (results[i].collider != null) {
+                Vector2 point = points[i];
+                samples.Add(new SamplePoint(results[i].point, point, data.biomes, this));
             }
+        }
 
         // Dispose of native arrays
         commands.Dispose();
@@ -526,7 +529,7 @@ public class Chunk : MonoBehaviour {
 
         for (int i = 0; i < WorldGenerator.Instance.chunk_grass_subdivisions_length; i++) {
             for (int j = 0; j < WorldGenerator.Instance.chunk_grass_subdivisions_length; j++) {
-                GrassChunk chunk = new GrassChunk(data.offset, i * WorldGenerator.Instance.chunk_grass_subdivision_offset, j * WorldGenerator.Instance.chunk_grass_subdivision_offset);
+                GrassChunk chunk = new GrassChunk(data.offset, i * WorldGenerator.Instance.chunk_grass_subdivision_offset, j * WorldGenerator.Instance.chunk_grass_subdivision_offset, this);
                 //chunk.CalculateGrassPositions(data.offset, i * WorldGenerator.Instance.chunk_grass_subdivision_offset, j * WorldGenerator.Instance.chunk_grass_subdivision_offset);
                 chunk.Calculate();
                 gChunks[i, j] = chunk;
@@ -552,7 +555,36 @@ public class Chunk : MonoBehaviour {
 
         return a;
     }
+    public void unloadGrassChunks() {
+        data.grass_batches = null;
+        data.grass_chunks = null;
+    }
 
+    #endregion
+
+    #region Debug Gizmos
+    void OnDrawGizmosSelected() {
+        float offset = WorldGenerator.Instance.chunk_grass_subdivision_offset * 0.5f;
+        Vector3 size = new Vector3(offset, 0, offset);
+        foreach (GrassChunk gc in data.grass_chunks) {
+            if (gc.isLoaded) {
+                Gizmos.color = new Color(1, 0, 0, 0.5f);
+
+                Gizmos.DrawCube(gc.world_position + size, size);
+            }
+        }
+
+
+    }
+    private void OnDrawGizmos() {
+        if(data.debug_highlight) {
+            float offset = WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST * 0.5f;
+            Vector3 size = new Vector3(offset, 100, offset);
+            Gizmos.color = new Color(0, 1, 0, 0.5f);
+
+            Gizmos.DrawCube(data.offset + size, size * 2f);
+        }
+    }
     #endregion
 }
 

@@ -9,29 +9,38 @@ public class GrassChunk {
     private const int grid_length = 100;
     private const float grid_length_recip = 1 / 100f;
 
+    public Chunk parent;
     public List<List<Matrix4x4>> grass_batches;
     public Vector3 world_position;
     public Vector3 chunk_offset;
     public Vector3 grass_chunk_offset;
     public float x_offset;
     public float z_offset;
+    public bool isLoaded = false;
 
-    public GrassChunk(Vector3 chunk_offset, float x_offset, float z_offset) {
+    public GrassChunk(Vector3 chunk_offset, float x_offset, float z_offset, Chunk parent) {
         this.world_position = chunk_offset + new Vector3(x_offset, 0, z_offset);
         this.grass_batches = new List<List<Matrix4x4>>();
         this.chunk_offset = chunk_offset;
         this.grass_chunk_offset = new Vector3(x_offset, 0, z_offset);
         this.x_offset = x_offset;
         this.z_offset = z_offset;
+        this.parent = parent;
     }
 
     public async Task Calculate() {
+        while (!parent.data.isLoaded) {
+            await Task.Delay(1000);
+        }
+
         Vector2[] points = await calculateGridPositions();
         RaycastHit[] hits = await performRaycast(points);
         List<Vector3> valid_hits = await validateRaycastHits(hits);
         await Task.Run(async () => {
             await batchResults(valid_hits);
         });
+
+        isLoaded = true;
     }
     public async Task CalculateDebug() {
         TimeLogger.Instance.grass_chunk_points.startTimer();
@@ -51,6 +60,8 @@ public class GrassChunk {
             await batchResults(valid_hits);
         });
         TimeLogger.Instance.grass_chunk_batch.stopTimer();
+
+        isLoaded = true;
     }
 
     private async Task<Vector2[]> calculateGridPositions() {

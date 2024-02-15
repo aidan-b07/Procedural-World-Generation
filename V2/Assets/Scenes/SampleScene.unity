@@ -367,7 +367,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8391435467971612056, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 267
       objectReference: {fileID: 0}
     - target: {fileID: 8391435467971612056, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: m_LocalPosition.y
@@ -375,7 +375,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8391435467971612056, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 237
       objectReference: {fileID: 0}
     - target: {fileID: 8391435467971612056, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: m_LocalRotation.w
@@ -696,7 +696,9 @@ MonoBehaviour:
   color_bottom: {r: 1, g: 0.38855186, b: 0, a: 1}
   color_base: {r: 1, g: 0, b: 0, a: 1}
   color_transitions: 050000000f0000003c00000046000000550000005f000000
-  radius: 500
+  load_radius: 2
+  unload_radius: 10
+  parent_chunk_calculations_radius: 2
   animation_speed: 10
   lod_multiplier: 200
   culling_boundary_tolerance: 40
