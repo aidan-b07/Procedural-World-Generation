@@ -71,12 +71,12 @@ public class Chunk : MonoBehaviour {
 
         await loadStructures();
 
-        /*
+        
         TimeLogger.Instance.grass_chunk_batch.printMessage();
         TimeLogger.Instance.grass_chunk_hits.printMessage();
         TimeLogger.Instance.grass_chunk_points.printMessage();
         TimeLogger.Instance.grass_chunk_valid.printMessage();
-        */
+        
     }
     public async void calculate_grass_async() {
         await calculateGrassChunks();
@@ -537,6 +537,8 @@ public class Chunk : MonoBehaviour {
         }
 
         data.grass_chunks = gChunks;
+
+        Debug.Log("Grass chunks loaded");
 
         TimeLogger.Instance.grassChunkTimer.stopTimer();
     }

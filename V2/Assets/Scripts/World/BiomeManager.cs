@@ -50,9 +50,9 @@ public class BiomeManager : MonoBehaviour
     private void loadBiomes() {
         biomes = new List<Biome> {
             new PlainsBiome(),
-            new MountainsBiome(),
-            new DesertBiome(),
-            new LakeBiome(),
+            //new MountainsBiome(),
+            //new DesertBiome(),
+            //new LakeBiome(),
             new ExtremeMountainsBiome(),
             new JungleBiome(),
         };

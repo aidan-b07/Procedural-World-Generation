@@ -75,7 +75,7 @@ public class JungleBiome : Biome
         return Color.gray;
     }
     public override float getStructureRadius() {
-        return 100;
+        return 400;
     }
     public override TextureContainer getTextureContainer() {
         return TextureReference.Instance.dirt_container;

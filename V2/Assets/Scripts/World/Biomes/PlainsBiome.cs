@@ -33,6 +33,6 @@ public class PlainsBiome : Biome
         return structures[PseudoRandom.Instance.Generate((uint)hash, (uint)hash) % (structures.Length - 1)];
     }
     public override float getStructureRadius() {
-        return 200;
+        return 500;
     }
 }

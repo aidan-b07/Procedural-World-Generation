@@ -16,7 +16,7 @@ public class WorldGenerator : MonoBehaviour
     public int chunk_triangle_count;                    // Total number of triangles in one chunk
     public int chunk_step_size = 10;                    // The amount of world space between vertices
     public int chunk_grass_subdivisions_length = 10;    // The amount of subdivisions per length of a chunk
-    public int chunk_grass_subdivision_offset;          // The offset per division
+    [HideInInspector] public int chunk_grass_subdivision_offset;          // The offset per division
     [HideInInspector] public int chunk_texture_size;                      // The amount of pixels for the texture per chunk
     [HideInInspector] public int chunk_texture_size_squared;
     [HideInInspector] public int CHUNK_POS_OFFSET_CONST;                  // CONST * OFFSET = WORLDPOS

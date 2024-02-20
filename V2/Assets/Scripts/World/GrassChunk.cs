@@ -28,7 +28,7 @@ public class GrassChunk {
         this.parent = parent;
     }
 
-    public async Task Calculate() {
+    public async void Calculate() {
         while (!parent.data.isLoaded) {
             await Task.Delay(1000);
         }
@@ -42,7 +42,11 @@ public class GrassChunk {
 
         isLoaded = true;
     }
-    public async Task CalculateDebug() {
+    public async void CalculateDebug() {
+        while (!parent.data.isLoaded) {
+            await Task.Delay(1000);
+        }
+
         TimeLogger.Instance.grass_chunk_points.startTimer();
         Vector2[] points = await calculateGridPositions();
         TimeLogger.Instance.grass_chunk_points.stopTimer();
@@ -144,7 +148,6 @@ public class GrassChunk {
                 valid_hits.Add(hit.point);
         }
 
-        Debug.Log(valid_hits.Count + " valid hits / " + hits.Length + " total hits");
         return valid_hits;
     }
     private async Task batchResults(List<Vector3> results) {
