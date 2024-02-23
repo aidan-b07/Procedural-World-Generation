@@ -6,8 +6,7 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class BiomeManager : MonoBehaviour
-{
+public class BiomeManager {
     public List<Biome> biomes;
     public NoiseMap biome_noise;
     public FastNoiseLite biome_blend_noise;
@@ -15,7 +14,7 @@ public class BiomeManager : MonoBehaviour
     public int blend_search_step = 2;
 
     public BiomeManager() {
-        this.blend_search_step = WorldGenerator.Instance.chunk_step_size;
+        this.blend_search_step = WorldProperties.Instance.chunk_step_size;
         loadNoise();
         loadBiomes();
         //loadTexture();
@@ -24,7 +23,7 @@ public class BiomeManager : MonoBehaviour
     private void loadNoise() {
         biome_noise = new NoiseMap(FastNoiseLite.NoiseType.Cellular, 1f, 0.0001f);
         //biome_noise.SetSeed(10);
-        biome_noise.noise.SetSeed(WorldGenerator.Instance.seed);
+        biome_noise.noise.SetSeed(WorldProperties.Instance.seed);
         biome_noise.noise.SetFrequency(0.0001f);
         biome_noise.noise.SetNoiseType(FastNoiseLite.NoiseType.Cellular);
         biome_noise.noise.SetCellularReturnType(FastNoiseLite.CellularReturnType.CellValue);
@@ -33,10 +32,10 @@ public class BiomeManager : MonoBehaviour
         biome_noise.noise.SetDomainWarpAmp(50);
         biome_noise.noise.SetFractalType(FastNoiseLite.FractalType.DomainWarpProgressive);
         biome_noise.noise.SetFractalOctaves(10);
-       
+
 
         biome_blend_noise = new FastNoiseLite();
-        biome_blend_noise.SetSeed(WorldGenerator.Instance.seed);
+        biome_blend_noise.SetSeed(WorldProperties.Instance.seed);
         //biome_blend_noise.SetSeed(10);
         biome_blend_noise.SetFrequency(0.0001f);
         biome_blend_noise.SetNoiseType(FastNoiseLite.NoiseType.Cellular);
@@ -53,8 +52,8 @@ public class BiomeManager : MonoBehaviour
             //new MountainsBiome(),
             //new DesertBiome(),
             //new LakeBiome(),
-            new ExtremeMountainsBiome(),
-            new JungleBiome(),
+            //new ExtremeMountainsBiome(),
+            //new JungleBiome(),
         };
     }
     public Biome getBiomeAtPoint(float x, float z) {
@@ -133,7 +132,7 @@ public class BiomeManager : MonoBehaviour
 
         TimeLogger.Instance.blendNoiseTimer_biome.startTimer();
         Dictionary<Biome, int> biome_vals = new Dictionary<Biome, int>();
-        foreach(float f in noise_vals.Keys) {
+        foreach (float f in noise_vals.Keys) {
             Biome biome = getBiomeFromNoise(f);
 
             if (biome_vals.ContainsKey(biome)) {
@@ -144,7 +143,7 @@ public class BiomeManager : MonoBehaviour
         }
         TimeLogger.Instance.blendNoiseTimer_biome.stopTimer();
 
-        float v = biome_vals[centre_biome] / (float) (4 * blend_search_amount);
+        float v = biome_vals[centre_biome] / (float)(4 * blend_search_amount);
         //if (biome_vals.ContainsKey(WorldGenerator.Instance.biome_manager.getBiomeFromName("mountains"))) Debug.Log(v);
         TimeLogger.Instance.blendNoiseTimer.stopTimer();
         return v;
@@ -163,14 +162,14 @@ public class BiomeManager : MonoBehaviour
     }
 
     public void loadTexture() {
-        int size = WorldGenerator.Instance.map_size * WorldGenerator.Instance.chunk_vertex_count / 2;
+        int size = WorldProperties.Instance.map_size * WorldProperties.Instance.chunk_vertex_count / 2;
 
         Texture2D texture = new Texture2D(size, size);
 
-        for(int i = 0; i < size; i++) {
-            for(int j = 0; j < size; j++) {
-                float x = i * 2* WorldGenerator.Instance.chunk_step_size;
-                float z = j * 2 * WorldGenerator.Instance.chunk_step_size;
+        for (int i = 0; i < size; i++) {
+            for (int j = 0; j < size; j++) {
+                float x = i * 2 * WorldProperties.Instance.chunk_step_size;
+                float z = j * 2 * WorldProperties.Instance.chunk_step_size;
 
                 Biome biome = getBiomeAtPoint(x, z);
 
@@ -183,8 +182,8 @@ public class BiomeManager : MonoBehaviour
         File.WriteAllBytes(filePath, bytes);
     }
     public Biome getBiomeFromName(string name) {
-        foreach(Biome biome in biomes) {
-            if(biome.getName().Equals(name)) {
+        foreach (Biome biome in biomes) {
+            if (biome.getName().Equals(name)) {
                 return biome;
             }
         }

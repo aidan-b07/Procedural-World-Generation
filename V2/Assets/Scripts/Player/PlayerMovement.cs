@@ -10,6 +10,8 @@ public class PlayerMovement : MonoBehaviour
     public float groundDistance = 0.2f;
     public LayerMask groundMask;
 
+    public bool isFlying;
+
     public float speed = 12f;
     public float gravity = -9.81f;
     public float jumpHeight = 10f;
@@ -37,6 +39,8 @@ public class PlayerMovement : MonoBehaviour
         }
 
         velocity.y += gravity * Time.deltaTime;
+
+        if (isFlying) velocity.y = 0;
 
         controller.Move(velocity * Time.deltaTime);
     }

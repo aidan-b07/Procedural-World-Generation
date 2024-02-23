@@ -5,9 +5,11 @@ using System.ComponentModel;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public class WorldGenerator : MonoBehaviour
+public class WorldProperties
+
+    : MonoBehaviour
 {
-    public static WorldGenerator Instance;
+    public static WorldProperties Instance;
 
     public GameObject test_object;
     // World Variables
@@ -17,8 +19,6 @@ public class WorldGenerator : MonoBehaviour
     public int chunk_step_size = 10;                    // The amount of world space between vertices
     public int chunk_grass_subdivisions_length = 10;    // The amount of subdivisions per length of a chunk
     [HideInInspector] public int chunk_grass_subdivision_offset;          // The offset per division
-    [HideInInspector] public int chunk_texture_size;                      // The amount of pixels for the texture per chunk
-    [HideInInspector] public int chunk_texture_size_squared;
     [HideInInspector] public int CHUNK_POS_OFFSET_CONST;                  // CONST * OFFSET = WORLDPOS
     [HideInInspector] public int CHUNK_POS_OFFSET_CONST_ABS;              // 
     [HideInInspector] public float CHUNK_POS_OFFSET_CONST_RECIP;
@@ -26,7 +26,6 @@ public class WorldGenerator : MonoBehaviour
     [Range(1,6)]
     public int lod = 6;                                 // Amount of vertices skipped on calculation
     public int map_size = 10;                           // [TEMPORARY] Number of chunks along one length of the map
-    [HideInInspector] public List<NoiseMap> global_noise_maps;            // Stores the Noise Maps that should be always be applied
     public int seed;
     
     public BiomeManager biome_manager;
@@ -43,12 +42,6 @@ public class WorldGenerator : MonoBehaviour
         chunk_vertex_count = chunk_vertex_length * chunk_vertex_length;
         chunk_triangle_count = (chunk_vertex_length - 1) * (chunk_vertex_length - 1) * 6;
 
-        // Load TextureReference class before map loading
-        new TextureReference();
-
-        this.chunk_texture_size = WorldGenerator.Instance.chunk_vertex_length * TextureReference.pixels_per_vertex;
-        this.chunk_texture_size_squared = chunk_texture_size * chunk_texture_size;
-
         this.CHUNK_POS_OFFSET_CONST = (chunk_vertex_length - 1) * chunk_step_size;
         this.CHUNK_POS_OFFSET_CONST_ABS = (chunk_vertex_length * chunk_step_size);
         this.CHUNK_POS_OFFSET_CONST_RECIP = 1f / (float) CHUNK_POS_OFFSET_CONST;
@@ -62,7 +55,6 @@ public class WorldGenerator : MonoBehaviour
         new PseudoRandom();
         new PoissonDiskSampling(CHUNK_POS_OFFSET_CONST);
 
-        loadNoiseMaps();
         biome_manager = new BiomeManager();
         //loadMap();
     }
@@ -94,18 +86,4 @@ public class WorldGenerator : MonoBehaviour
 
         return vals;
     }
-
-    private void loadNoiseMaps() {
-        if (seed != null || seed == -1) {
-            this.seed = Random.RandomRange(0, 9999999); //7448041
-        }
-        NoiseMap one = new NoiseMap(FastNoiseLite.NoiseType.ValueCubic, 500f, 0.0005f);
-        NoiseMap two = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 100f, 0.001f);
-        NoiseMap three = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 10f, 0.005f);
-        
-        global_noise_maps.Add(one);
-        global_noise_maps.Add(two);
-        global_noise_maps.Add(three);
-    }
-
 }

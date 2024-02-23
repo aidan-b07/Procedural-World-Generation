@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class NoiseMap : MonoBehaviour {
+public class NoiseMap {
     public FastNoiseLite noise;
     public float amplitude_multiplier;              // Should be 0-1
     public bool absolute = false;

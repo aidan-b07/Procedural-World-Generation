@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class PseudoRandom : MonoBehaviour
+public class PseudoRandom
 {
     public static PseudoRandom Instance;
 
@@ -13,23 +13,9 @@ public class PseudoRandom : MonoBehaviour
     private uint m = (uint) Mathf.Pow(2, 31);
 
     public PseudoRandom() {
-        initialiseScript();
+        Instance = this;
 
         this.state = (uint) Random.Range(0, 999999999);
-    }
-    public PseudoRandom(uint state) {
-        initialiseScript();
-
-        this.state = state;
-    }
-    private void initialiseScript() {
-        // If there is an instance, and it's not me, delete myself.
-
-        if (Instance != null && Instance != this) {
-            Destroy(this);
-        } else {
-            Instance = this;
-        }
     }
 
     public int Generate(uint x, uint z) {

@@ -16,6 +16,7 @@ public class WorldRenderer : MonoBehaviour
 
     // Reference vars
     private PlayerScript player;
+    public bool update = false;
 
     [HideInInspector]
     public Vector3 _chunk_position;
@@ -31,12 +32,13 @@ public class WorldRenderer : MonoBehaviour
 
     void Update() {
         updateChunks();
+        updateChunksRealtime();
     }
 
     private void loadChunks() {
-        for (int i = -WorldGenerator.Instance.map_size - 1; i <= WorldGenerator.Instance.map_size; i++) {
-            for (int j = -WorldGenerator.Instance.map_size - 1; j <= WorldGenerator.Instance.map_size; j++) {
-                Vector3 chunk_offset = new Vector3(i * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST);
+        for (int i = -WorldProperties.Instance.map_size - 1; i <= WorldProperties.Instance.map_size; i++) {
+            for (int j = -WorldProperties.Instance.map_size - 1; j <= WorldProperties.Instance.map_size; j++) {
+                Vector3 chunk_offset = new Vector3(i * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST, 0, j * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST);
 
                 if (!loaded_chunks.ContainsKey(chunk_offset)) {
                     GameObject chunk_obj = GameObject.Instantiate(chunk_prefab, chunk_offset, chunk_prefab.transform.rotation);
@@ -50,14 +52,23 @@ public class WorldRenderer : MonoBehaviour
 
     }
 
+    private void updateChunksRealtime() {
+        if (update) {
+            foreach (Chunk c in loaded_chunks.Values) {
+                c.realtime_reload();
+            }
+            update = false;
+        }
+    }
+
     private void updateChunks() {
         Vector3 chunk_position = floorToChunkPosition();
 
         // If the player has switched chunks
         if(_chunk_position.x != chunk_position.x || _chunk_position.z != chunk_position.z) {
-            for (int i = -WorldGenerator.Instance.map_size - 1; i <= WorldGenerator.Instance.map_size; i++) {
-                for (int j = -WorldGenerator.Instance.map_size - 1; j <= WorldGenerator.Instance.map_size; j++) {
-                    Vector3 chunk_offset = new Vector3(i * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, 0, j * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST);
+            for (int i = -WorldProperties.Instance.map_size - 1; i <= WorldProperties.Instance.map_size; i++) {
+                for (int j = -WorldProperties.Instance.map_size - 1; j <= WorldProperties.Instance.map_size; j++) {
+                    Vector3 chunk_offset = new Vector3(i * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST, 0, j * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST);
                     Vector3 chunk_world_position = chunk_position + chunk_offset;
 
                     if (!loaded_chunks.ContainsKey(chunk_world_position)) {
@@ -74,15 +85,15 @@ public class WorldRenderer : MonoBehaviour
 
     #region Array Utils
     public Vector3 floorToChunkPosition() {
-        float x = (Mathf.FloorToInt(transform.position.x / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST)) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
-        float z = (Mathf.FloorToInt(transform.position.z / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST)) * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
+        float x = (Mathf.FloorToInt(transform.position.x / WorldProperties.Instance.CHUNK_POS_OFFSET_CONST)) * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST;
+        float z = (Mathf.FloorToInt(transform.position.z / WorldProperties.Instance.CHUNK_POS_OFFSET_CONST)) * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST;
         return new Vector3(x, 0, z);
     }
     public Vector3 floorToGrassChunkPosition() {
         Vector3 chunk_pos = floorToChunkPosition();
 
-        float x = Mathf.FloorToInt((transform.position.x - chunk_pos.x) / WorldGenerator.Instance.chunk_grass_subdivision_offset) * WorldGenerator.Instance.chunk_grass_subdivision_offset + chunk_pos.x;
-        float z = Mathf.FloorToInt((transform.position.z - chunk_pos.z) / WorldGenerator.Instance.chunk_grass_subdivision_offset) * WorldGenerator.Instance.chunk_grass_subdivision_offset + chunk_pos.z;
+        float x = Mathf.FloorToInt((transform.position.x - chunk_pos.x) / WorldProperties.Instance.chunk_grass_subdivision_offset) * WorldProperties.Instance.chunk_grass_subdivision_offset + chunk_pos.x;
+        float z = Mathf.FloorToInt((transform.position.z - chunk_pos.z) / WorldProperties.Instance.chunk_grass_subdivision_offset) * WorldProperties.Instance.chunk_grass_subdivision_offset + chunk_pos.z;
         return new Vector3(x, 0, z);
     }
     #endregion

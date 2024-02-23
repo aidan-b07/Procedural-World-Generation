@@ -20,16 +20,8 @@ public class Chunk : MonoBehaviour {
 
     private Material biomeMaterial = null;
     private string prodominantBiome;
-    private TextureContainer prodominantMaterial;
 
     private List<NoiseMap> structureNoise;
-
-    // For generating the class without loading values
-    public Chunk(Vector3 offset, int lod) {
-        data = new ChunkData(offset, lod);
-
-        run_async();
-    }
 
     public void InitialiseScript(Vector3 offset, int lod, WorldRenderer renderer) {
         data = new ChunkData(offset, lod);
@@ -39,9 +31,7 @@ public class Chunk : MonoBehaviour {
 
     #region Chunk Loading
     public async void run_async() {
-        await Task.Run(async () => {
             await calculateVertices();
-        });
 
         await Task.Run(async () => {
             await calculateTriangles();
@@ -55,10 +45,6 @@ public class Chunk : MonoBehaviour {
             await calculateNormals();
         });
 
-        await Task.Run(async () => {
-            await calculateTexture();
-        });
-
         await applyMesh();
 
         data.isLoaded = true;
@@ -70,7 +56,6 @@ public class Chunk : MonoBehaviour {
         await calculateStructurePositionsV2();
 
         await loadStructures();
-
         
         TimeLogger.Instance.grass_chunk_batch.printMessage();
         TimeLogger.Instance.grass_chunk_hits.printMessage();
@@ -90,32 +75,32 @@ public class Chunk : MonoBehaviour {
         TimeLogger.Instance.vertexTimer.startTimer();
         #endregion
 
-        Vector3[] vertices = new Vector3[WorldGenerator.Instance.chunk_vertex_count];
-        data.local_noise = new float[WorldGenerator.Instance.chunk_vertex_length, WorldGenerator.Instance.chunk_vertex_length];
-        data.biomes = new Biome[WorldGenerator.Instance.chunk_vertex_length, WorldGenerator.Instance.chunk_vertex_length];
+        Vector3[] vertices = new Vector3[WorldProperties.Instance.chunk_vertex_count];
+        data.local_noise = new float[WorldProperties.Instance.chunk_vertex_length, WorldProperties.Instance.chunk_vertex_length];
+        data.biomes = new Biome[WorldProperties.Instance.chunk_vertex_length, WorldProperties.Instance.chunk_vertex_length];
 
         int count = 0;
 
-        for (int i = 0; i < WorldGenerator.Instance.chunk_vertex_length; i++) {
-            for (int j = 0; j < WorldGenerator.Instance.chunk_vertex_length; j++) {
+        for (int i = 0; i < WorldProperties.Instance.chunk_vertex_length; i++) {
+            for (int j = 0; j < WorldProperties.Instance.chunk_vertex_length; j++) {
                 // The local x + z positions of the vertex
-                float x = i * WorldGenerator.Instance.chunk_step_size;
-                float z = j * WorldGenerator.Instance.chunk_step_size;
+                float x = i * WorldProperties.Instance.chunk_step_size;
+                float z = j * WorldProperties.Instance.chunk_step_size;
 
                 // The global x + z positions of the vertex
                 float x_global = x + data.offset.x;
                 float z_global = z + data.offset.z;
 
                 // Local y position
-                float y = applyGlobalNoise(x_global, z_global);
+                float y = TerrainHandler.Instance.getNoiseAtPosition(x_global, z_global);
 
                 // Get biome at position + apply noise
-                Biome biome = WorldGenerator.Instance.biome_manager.getBiomeAtPoint(x_global, z_global);
-                float biome_noise = biome.calculateNoiseAtPoint(x_global, z_global);
-                y += biome_noise;
+                Biome biome = WorldProperties.Instance.biome_manager.getBiomeAtPoint(x_global, z_global);
+                //float biome_noise = biome.calculateNoiseAtPoint(x_global, z_global);
+                //y += biome_noise;
 
                 // Save useful data
-                data.local_noise[i, j] = biome_noise;
+                //data.local_noise[i, j] = biome_noise;
                 data.biomes[i, j] = biome;
 
 
@@ -140,13 +125,13 @@ public class Chunk : MonoBehaviour {
         TimeLogger.Instance.triangleTimer.startTimer();
         #endregion
 
-        int[] triangles = new int[WorldGenerator.Instance.chunk_triangle_count];
+        int[] triangles = new int[WorldProperties.Instance.chunk_triangle_count];
 
         int count = 0;
 
-        for (int i = 0; i < WorldGenerator.Instance.chunk_vertex_length - 1; i++) {
-            for (int j = 0; j < WorldGenerator.Instance.chunk_vertex_length - 1; j++) {
-                int baseIndex = j + i * WorldGenerator.Instance.chunk_vertex_length;
+        for (int i = 0; i < WorldProperties.Instance.chunk_vertex_length - 1; i++) {
+            for (int j = 0; j < WorldProperties.Instance.chunk_vertex_length - 1; j++) {
+                int baseIndex = j + i * WorldProperties.Instance.chunk_vertex_length;
 
                 /*  
                  *  1/3--------4
@@ -159,10 +144,10 @@ public class Chunk : MonoBehaviour {
 
                 triangles[count] = baseIndex;
                 triangles[count + 1] = triangles[count + 3] = baseIndex + 1;
-                triangles[count + 2] = triangles[count + 5] = baseIndex + WorldGenerator.Instance.chunk_vertex_length;
+                triangles[count + 2] = triangles[count + 5] = baseIndex + WorldProperties.Instance.chunk_vertex_length;
 
                 // triangles[count + 3] = baseIndex + 1;
-                triangles[count + 4] = baseIndex + 1 + WorldGenerator.Instance.chunk_vertex_length;
+                triangles[count + 4] = baseIndex + 1 + WorldProperties.Instance.chunk_vertex_length;
                 // triangles[count + 5] = baseIndex + WorldGenerator.Instance.chunk_vertex_length;
 
                 count += 6;
@@ -186,7 +171,7 @@ public class Chunk : MonoBehaviour {
 
         int count = 0;
         foreach (Vector3 v in data.vertices) {
-            uv[count] = new Vector2((float)(v.x / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST_ABS), (float)(v.z / WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST_ABS));
+            uv[count] = new Vector2((float)(v.x / WorldProperties.Instance.CHUNK_POS_OFFSET_CONST_ABS), (float)(v.z / WorldProperties.Instance.CHUNK_POS_OFFSET_CONST_ABS));
             count++;
         }
 
@@ -196,126 +181,12 @@ public class Chunk : MonoBehaviour {
         TimeLogger.Instance.uvTimer.stopTimer();
         #endregion
     }
-    private async Task calculateTexture() {
-        #region TimeLog
-        TimeLogger.Instance.textureTimer.startTimer();
-        #endregion
-
-        /*
-        // If all vertex lengths have max blend, use same material
-        if(checkEdgeStrength()) {
-            this.biomeMaterial = data.biomes[0, 0].getTextureContainer().material;
-
-            #region TimeLog
-            TimeLogger.Instance.textureTimer.stopTimer();
-            #endregion
-
-            return;
-        }
-        */
-
-        // If not, do this
-
-        // Get prodominant biome
-        GetBiomeCount();
-
-        Dictionary<string, Color[]> texture_pixels = new Dictionary<string, Color[]>();//= prodominantMaterial.map_values;
-
-        int count = 0;
-
-        for (int i = 0; i < WorldGenerator.Instance.chunk_vertex_length; i++) {
-            for (int j = 0; j < WorldGenerator.Instance.chunk_vertex_length; j++) {
-                // texture.SetPixel(i, j, data.biomes[i, j].calculateTextureAtPoint(data.local_noise[i, j]));
-
-                Biome biome = data.biomes[i, j];
-                // if (biome.getName().Equals(prodominantBiome)) continue;
-                Vector3 world_position = data.vertices[count] + data.offset;
-                Vector3 normal = data.normals[count];
-
-                int base_pixel_x = i * TextureReference.pixels_per_vertex;
-                int base_pixel_y = j * TextureReference.pixels_per_vertex;
-
-                count++;
-
-                for (int k = 0; k < TextureReference.pixels_per_vertex; k++) {
-                    for (int l = 0; l < TextureReference.pixels_per_vertex; l++) {
-                        int pixel_x = base_pixel_x + k;
-                        int pixel_y = base_pixel_y + l;
-
-
-                        #region TimeLog
-                        TimeLogger.Instance.textureTimer_calculation.startTimer();
-                        #endregion
-
-                        // Runlength encode biomes?
-
-                        // Get a pixel for each map
-                        Dictionary<string, Color32> texture_data = biome.calculateTextureAtPoint(world_position, pixel_x, pixel_y, normal);
-
-                        // For each map
-                        foreach (string texture_name in texture_data.Keys) {
-
-                            // If the final material map doesn't already contain the texture type
-                            if (!texture_pixels.ContainsKey(texture_name)) {
-                                texture_pixels.Add(texture_name, new Color[WorldGenerator.Instance.chunk_texture_size_squared]);
-                            }
-
-                            texture_pixels[texture_name][pixel_x + pixel_y * WorldGenerator.Instance.chunk_texture_size] = texture_data[texture_name];
-
-                        }
-                        #region TimeLog
-                        TimeLogger.Instance.textureTimer_calculation.stopTimer();
-                        #endregion
-                    }
-                }
-            }
-        }
-
-        data.texture_data = texture_pixels;
-
-        #region TimeLog
-        TimeLogger.Instance.textureTimer.stopTimer();
-        #endregion
-    }
     private async Task applyMesh() {
         meshFilter.mesh.vertices = data.vertices;
         meshFilter.mesh.triangles = data.triangles;
         meshFilter.mesh.uv = data.uv;
         meshFilter.mesh.normals = data.normals;
 
-        /*
-        meshRenderer.material.DisableKeyword("_EMISSION");
-        meshRenderer.material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
-        meshRenderer.material.SetColor("_EmissionColor", Color.black);
-        */
-        meshRenderer.material.SetFloat("_Smoothness", 0f);
-        meshRenderer.material.SetFloat("_GlossMapScale", 0f);
-
-        // If texture had to be calculated
-        if (biomeMaterial == null) {
-
-            foreach (string texture_name in data.texture_data.Keys) {
-                int length = TextureReference.Instance.pixels_per_length;
-
-                Texture2D texture = new Texture2D(length, length);
-                texture.SetPixels(data.texture_data[texture_name]);
-                texture.Apply();
-
-                meshRenderer.material.SetTexture(texture_name, texture);
-            }
-        } else {
-            foreach (string texture_name in data.texture_data.Keys) {
-                int length = TextureReference.Instance.pixels_per_length;
-
-                Texture2D texture = new Texture2D(length, length);
-                texture.SetPixels(data.texture_data[texture_name]);
-                texture.Apply();
-
-                meshRenderer.material.SetTexture(texture_name, texture);
-            }
-
-            // meshRenderer.material = biomeMaterial;
-        }
         meshCollider.convex = false;
         meshCollider.sharedMesh = meshFilter.sharedMesh;
         meshCollider.sharedMesh.RecalculateNormals();
@@ -325,25 +196,13 @@ public class Chunk : MonoBehaviour {
     #endregion
 
     #region Get Biome Count
-    private void GetBiomeCount() {
-        Dictionary<string, int> count = new Dictionary<string, int>();
-
-        CountBiomesInRow(0, count);
-        CountBiomesInRow(WorldGenerator.Instance.chunk_vertex_length - 1, count);
-
-        CountBiomesInColumn(0, count);
-        CountBiomesInColumn(WorldGenerator.Instance.chunk_vertex_length - 1, count);
-
-        this.prodominantBiome = FindDominantBiome(count);
-        this.prodominantMaterial = WorldGenerator.Instance.biome_manager.getBiomeFromName(this.prodominantBiome).getTextureContainer();
-    }
     private void CountBiomesInRow(int row, Dictionary<string, int> count) {
-        for (int i = 0; i < WorldGenerator.Instance.chunk_vertex_length; i++) {
+        for (int i = 0; i < WorldProperties.Instance.chunk_vertex_length; i++) {
             IncrementBiomeCount(data.biomes[i, row], count);
         }
     }
     private void CountBiomesInColumn(int column, Dictionary<string, int> count) {
-        for (int j = 1; j < WorldGenerator.Instance.chunk_vertex_length - 1; j++) {
+        for (int j = 1; j < WorldProperties.Instance.chunk_vertex_length - 1; j++) {
             IncrementBiomeCount(data.biomes[column, j], count);
         }
     }
@@ -352,21 +211,20 @@ public class Chunk : MonoBehaviour {
         count.TryGetValue(biomeName, out int currentCount);
         count[biomeName] = currentCount + 1;
     }
-    private string FindDominantBiome(Dictionary<string, int> count) {
-        return count.OrderByDescending(pair => pair.Value).First().Key;
-    }
     #endregion
 
-    #region class utils
-    private float applyGlobalNoise(float x, float z) {
-        float total = 0;
+    #region RealTime
+    public async void realtime_reload() {
 
-        foreach (NoiseMap map in WorldGenerator.Instance.global_noise_maps) {
-            total += map.getNoiseAtPosition(x, z);
-        }
+        await calculateVertices();
 
-        return total;
+            meshFilter.mesh.vertices = data.vertices;
+            meshCollider.sharedMesh = meshFilter.sharedMesh;
+            meshCollider.sharedMesh.RecalculateNormals();
     }
+        #endregion
+
+    #region class utils
     private async Task calculateNormals() {
         TimeLogger.Instance.normalCalcTimer.startTimer();
 
@@ -413,7 +271,7 @@ public class Chunk : MonoBehaviour {
         structureNoise.Add(two);
     }
     private async Task loadStructuresV1() {
-        List<Vector2> points = new PoissonDiskSampling(WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST, WorldGenerator.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()).Sample(data.offset.x, data.offset.y);
+        List<Vector2> points = new PoissonDiskSampling(WorldProperties.Instance.CHUNK_POS_OFFSET_CONST, WorldProperties.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()).Sample(data.offset.x, data.offset.y);
 
 
         List<SamplePoint> samples = new List<SamplePoint>();
@@ -422,7 +280,7 @@ public class Chunk : MonoBehaviour {
             Vector3 world_pos = data.offset + new Vector3(p.x, 1000, p.y);
 
             // Filter out if too close to biome boundary
-            float blend_strength = WorldGenerator.Instance.biome_manager.getBlendStrengthAtPoint(world_pos.x, world_pos.z);
+            float blend_strength = WorldProperties.Instance.biome_manager.getBlendStrengthAtPoint(world_pos.x, world_pos.z);
             if (blend_strength < 0.75f) continue;
             //if (getStructureNoiseAtPoint(world_pos) < 0.5f) continue;
 
@@ -438,8 +296,8 @@ public class Chunk : MonoBehaviour {
     }
     private async Task calculateStructurePositionsV2() {
         List<Vector2> points = new PoissonDiskSampling(
-            WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST,
-            WorldGenerator.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()
+            WorldProperties.Instance.CHUNK_POS_OFFSET_CONST,
+            500f
         ).Sample(data.offset.x, data.offset.y);
 
         List<SamplePoint> samples = new List<SamplePoint>();
@@ -452,7 +310,7 @@ public class Chunk : MonoBehaviour {
             // Fill the raycast command array
             for (int i = 0; i < points.Count; i++) {
                 Vector3 worldPos = data.offset + new Vector3(points[i].x, 1000, points[i].y);
-                float blendStrength = WorldGenerator.Instance.biome_manager.getBlendStrengthAtPoint(worldPos.x, worldPos.z);
+                float blendStrength = WorldProperties.Instance.biome_manager.getBlendStrengthAtPoint(worldPos.x, worldPos.z);
 
                 // Filter out points too close to biome boundary
                 if (blendStrength >= 0.75f) {
@@ -481,26 +339,26 @@ public class Chunk : MonoBehaviour {
     }
     private async Task calculateStructurePositions() {
         List<Vector2> points = new PoissonDiskSampling(
-            WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST,
-            WorldGenerator.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()
+            WorldProperties.Instance.CHUNK_POS_OFFSET_CONST,
+            WorldProperties.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()
         ).Sample(data.offset.x, data.offset.y);
 
         List<SamplePoint> validPoints = new List<SamplePoint>();
 
-        float lengthRecip = 1f / (float)WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
+        float lengthRecip = 1f / (float)WorldProperties.Instance.CHUNK_POS_OFFSET_CONST;
 
         foreach (Vector2 p in points) {
             Vector3 worldPos = data.offset + new Vector3(p.x, 0, p.y);
 
             // Filter out if too close to biome boundary
-            float blendStrength = WorldGenerator.Instance.biome_manager.getBlendStrengthAtPoint(worldPos.x, worldPos.z);
+            float blendStrength = WorldProperties.Instance.biome_manager.getBlendStrengthAtPoint(worldPos.x, worldPos.z);
             if (blendStrength < 0.75f) continue;
 
             int vertexX = Mathf.RoundToInt(p.x * lengthRecip);
             int vertexZ = Mathf.RoundToInt(p.y * lengthRecip);
 
             // Calculate the index of the vertex in the vertices array
-            int vertexIndex = vertexZ * WorldGenerator.Instance.chunk_vertex_length + vertexX;
+            int vertexIndex = vertexZ * WorldProperties.Instance.chunk_vertex_length + vertexX;
 
             // Retrieve the y-coordinate from the corresponding vertex in the vertices array
             float yPos = data.vertices[vertexIndex].y;
@@ -525,11 +383,11 @@ public class Chunk : MonoBehaviour {
     public async Task calculateGrassChunks() {
         TimeLogger.Instance.grassChunkTimer.startTimer();
 
-        GrassChunk[,] gChunks = new GrassChunk[WorldGenerator.Instance.chunk_grass_subdivisions_length, WorldGenerator.Instance.chunk_grass_subdivisions_length];
+        GrassChunk[,] gChunks = new GrassChunk[WorldProperties.Instance.chunk_grass_subdivisions_length, WorldProperties.Instance.chunk_grass_subdivisions_length];
 
-        for (int i = 0; i < WorldGenerator.Instance.chunk_grass_subdivisions_length; i++) {
-            for (int j = 0; j < WorldGenerator.Instance.chunk_grass_subdivisions_length; j++) {
-                GrassChunk chunk = new GrassChunk(data.offset, i * WorldGenerator.Instance.chunk_grass_subdivision_offset, j * WorldGenerator.Instance.chunk_grass_subdivision_offset, this);
+        for (int i = 0; i < WorldProperties.Instance.chunk_grass_subdivisions_length; i++) {
+            for (int j = 0; j < WorldProperties.Instance.chunk_grass_subdivisions_length; j++) {
+                GrassChunk chunk = new GrassChunk(data.offset, i * WorldProperties.Instance.chunk_grass_subdivision_offset, j * WorldProperties.Instance.chunk_grass_subdivision_offset, this);
                 //chunk.CalculateGrassPositions(data.offset, i * WorldGenerator.Instance.chunk_grass_subdivision_offset, j * WorldGenerator.Instance.chunk_grass_subdivision_offset);
                 chunk.Calculate();
                 gChunks[i, j] = chunk;
@@ -545,8 +403,8 @@ public class Chunk : MonoBehaviour {
     public List<GrassChunk> getGrassChunksInRadius(Vector2 origin, float radius) {
         List<GrassChunk> a = new List<GrassChunk>();
 
-        for (int i = 0; i < WorldGenerator.Instance.chunk_grass_subdivisions_length; i++) {
-            for (int j = 0; j < WorldGenerator.Instance.chunk_grass_subdivisions_length; j++) {
+        for (int i = 0; i < WorldProperties.Instance.chunk_grass_subdivisions_length; i++) {
+            for (int j = 0; j < WorldProperties.Instance.chunk_grass_subdivisions_length; j++) {
                 GrassChunk gChunk = data.grass_chunks[i, j];
 
                 if (Vector2.SqrMagnitude(new Vector2(gChunk.world_position.x, gChunk.world_position.z) - origin) < radius * radius) {
@@ -566,7 +424,7 @@ public class Chunk : MonoBehaviour {
 
     #region Debug Gizmos
     void OnDrawGizmosSelected() {
-        float offset = WorldGenerator.Instance.chunk_grass_subdivision_offset * 0.5f;
+        float offset = WorldProperties.Instance.chunk_grass_subdivision_offset * 0.5f;
         Vector3 size = new Vector3(offset, 0, offset);
         foreach (GrassChunk gc in data.grass_chunks) {
             if (gc.isLoaded) {
@@ -580,7 +438,7 @@ public class Chunk : MonoBehaviour {
     }
     private void OnDrawGizmos() {
         if(data.debug_highlight) {
-            float offset = WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST * 0.5f;
+            float offset = WorldProperties.Instance.CHUNK_POS_OFFSET_CONST * 0.5f;
             Vector3 size = new Vector3(offset, 100, offset);
             Gizmos.color = new Color(0, 1, 0, 0.5f);
 

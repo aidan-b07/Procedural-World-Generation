@@ -71,7 +71,7 @@ public class GrassChunk {
     private async Task<Vector2[]> calculateGridPositions() {
         NativeArray<Vector2> points = new NativeArray<Vector2>(grid_length * grid_length, Allocator.TempJob);
 
-        float step_size = WorldGenerator.Instance.chunk_grass_subdivision_offset / grid_length;
+        float step_size = WorldProperties.Instance.chunk_grass_subdivision_offset / grid_length;
 
         // Schedule the job
         GrassPositionJob job = new GrassPositionJob {
@@ -106,9 +106,9 @@ public class GrassChunk {
             int i = (int)(index / gridLength);
             int j = (int)(index % gridLength);
 
-            Vector2 initialPosition = new Vector2(i * WorldGenerator.Instance.chunk_grass_subdivision_offset * gridLengthRecip, j * WorldGenerator.Instance.chunk_grass_subdivision_offset * gridLengthRecip);
-            float xPosition = chunkOffset.x + xOffset + i * WorldGenerator.Instance.chunk_grass_subdivision_offset * gridLengthRecip;
-            float zPosition = chunkOffset.z + zOffset + j * WorldGenerator.Instance.chunk_grass_subdivision_offset * gridLengthRecip;
+            Vector2 initialPosition = new Vector2(i * WorldProperties.Instance.chunk_grass_subdivision_offset * gridLengthRecip, j * WorldProperties.Instance.chunk_grass_subdivision_offset * gridLengthRecip);
+            float xPosition = chunkOffset.x + xOffset + i * WorldProperties.Instance.chunk_grass_subdivision_offset * gridLengthRecip;
+            float zPosition = chunkOffset.z + zOffset + j * WorldProperties.Instance.chunk_grass_subdivision_offset * gridLengthRecip;
 
             float randomX = PseudoRandom.Instance.Generate((uint)(xPosition), (uint)(zPosition));
             float randomZ = PseudoRandom.Instance.Generate((uint)(zPosition), (uint)(xPosition));

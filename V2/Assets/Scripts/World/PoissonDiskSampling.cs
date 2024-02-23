@@ -131,7 +131,7 @@ public class SamplePoint {
 
     private void calculateClosestBiome(Biome[,] biomes, Chunk chunk) {
         try {
-            this.biome = chunk.data.biomes[Mathf.FloorToInt(point.x * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST_RECIP), Mathf.FloorToInt(point.y * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST_RECIP)];
+            this.biome = chunk.data.biomes[Mathf.FloorToInt(point.x * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST_RECIP), Mathf.FloorToInt(point.y * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST_RECIP)];
         } catch (IndexOutOfRangeException e) {
             Debug.Log("Error while referencing : " + Mathf.FloorToInt(point.x) + ", " + Mathf.FloorToInt(point.y));
         }
@@ -148,7 +148,7 @@ public class SamplePoint {
 o.transform.position = world_point;
     }
     public void placeTestObject(Chunk chunk) {
-        GameObject o = WorldGenerator.Instance.test_object;
+        GameObject o = WorldProperties.Instance.test_object;
 
         if (o == null) return;
 

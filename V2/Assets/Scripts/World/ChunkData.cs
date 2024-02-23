@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ChunkData : MonoBehaviour
+public class ChunkData
 {
     // Chunk fundumentals
     public Vector3 offset;
@@ -31,14 +31,14 @@ public class ChunkData : MonoBehaviour
         this.lod = lod;
     }
     public Vector3 getVertexAtLocalPoint(int i, int j) {
-        return vertices[i * WorldGenerator.Instance.chunk_vertex_length + j];
+        return vertices[i * WorldProperties.Instance.chunk_vertex_length + j];
     }
 
     public string encodedBiomes() {
         string s = "";
 
-        for(int i = 0; i < WorldGenerator.Instance.chunk_vertex_length; i++) {
-            for(int j = 0; j < WorldGenerator.Instance.chunk_vertex_length; j++) {
+        for(int i = 0; i < WorldProperties.Instance.chunk_vertex_length; i++) {
+            for(int j = 0; j < WorldProperties.Instance.chunk_vertex_length; j++) {
                 s += biomes[i, j].getName().ToCharArray()[0];
             }
         }

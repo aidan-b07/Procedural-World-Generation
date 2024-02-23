@@ -7,6 +7,7 @@ using UnityEngine.UIElements;
 public class GrassManager : MonoBehaviour
 {
     private WorldRenderer associated_renderer;
+    [SerializeField] bool load_grass = true;
 
     // Color vars
     [Header("Grass Colors")]
@@ -37,13 +38,17 @@ public class GrassManager : MonoBehaviour
         this.main_cam = Camera.main;
     }
     private void Update() {
-        this.unload_radius_calced = unload_radius * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
-        this.load_radius_calced = load_radius * WorldGenerator.Instance.CHUNK_POS_OFFSET_CONST;
-        this.view_radius_calced = view_radius * WorldGenerator.Instance.chunk_grass_subdivision_offset;
+        this.unload_radius_calced = unload_radius * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST;
+        this.load_radius_calced = load_radius * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST;
+        this.view_radius_calced = view_radius * WorldProperties.Instance.chunk_grass_subdivision_offset;
 
         //TimeLogger.Instance.grassChunkTimer.startTimer();
-        List<Chunk> chunks_to_load = updateChunkCalculations();
-        LoadGrassFrameV3(chunks_to_load);
+
+        if (this.load_grass) {
+            List<Chunk> chunks_to_load = updateChunkCalculations();
+            LoadGrassFrameV3(chunks_to_load);
+        }
+
         //TimeLogger.Instance.grassChunkTimer.stopTimer();
         //TimeLogger.Instance.grassChunkTimer.printMessage();
     }

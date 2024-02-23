@@ -244,14 +244,14 @@ float val2 = Mathf.SmoothStep(0f, 1f, Mathf.Abs(val) * 1.25f);
     }
 
     public void loadTexture() {
-        int size = WorldGenerator.Instance.map_size * WorldGenerator.Instance.chunk_vertex_count / 2;
+        int size = WorldProperties.Instance.map_size * WorldProperties.Instance.chunk_vertex_count / 2;
 
         Texture2D texture = new Texture2D(size, size);
 
         for (int i = 0; i < size; i++) {
             for (int j = 0; j < size; j++) {
-                float x = i * 2 * WorldGenerator.Instance.chunk_step_size;
-                float z = j * 2 * WorldGenerator.Instance.chunk_step_size;
+                float x = i * 2 * WorldProperties.Instance.chunk_step_size;
+                float z = j * 2 * WorldProperties.Instance.chunk_step_size;
 
                 Biome biome = getBiomeAtPoint(x, z);
 
