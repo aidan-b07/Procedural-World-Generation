@@ -749,10 +749,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   test_object: {fileID: 3522471069069271417, guid: 2e7d227ce87ad084a9a70eceb38133fe, type: 3}
-  chunk_vertex_length: 64
+  chunk_vertex_length: 128
   chunk_vertex_count: 0
   chunk_triangle_count: 0
-  chunk_step_size: 25
+  chunk_step_size: 50
   chunk_grass_subdivisions_length: 10
   chunk_grass_subdivision_offset: 0
   CHUNK_POS_OFFSET_CONST: 0
@@ -760,7 +760,7 @@ MonoBehaviour:
   CHUNK_POS_OFFSET_CONST_RECIP: 0
   loaded_chunks: []
   lod: 2
-  map_size: 20
+  map_size: 5
   seed: -1
 --- !u!4 &1505178499
 Transform:
@@ -922,6 +922,86 @@ MonoBehaviour:
     m_RotationOrder: 4
   erosion_amplitude: 5000
   erosion_frequency: 0.0000025
+  pav_curve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: -1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: -0.5907226
+      value: 0
+      inSlope: -0.0052891034
+      outSlope: -0.0052891034
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: -0.584175
+      value: 0.75
+      inSlope: -0.0029284232
+      outSlope: -0.0029284232
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: -0.5506939
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: -0.45
+      value: -0.0041131973
+      inSlope: -0
+      outSlope: -0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.22303872
+    - serializedVersion: 3
+      time: -0.42
+      value: -0.017113686
+      inSlope: -0.3108422
+      outSlope: -0
+      tangentMode: 1
+      weightedMode: 0
+      inWeight: 1
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.33419445
+      value: 0
+      inSlope: -0
+      outSlope: -0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.13409106
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.9993597
+      value: 0
+      inSlope: -0
+      outSlope: -0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  pav_frequency: 0.000005
+  pav_amplitude: 5000
   cliff_curve:
     serializedVersion: 2
     m_Curve:
@@ -966,49 +1046,6 @@ MonoBehaviour:
     m_RotationOrder: 4
   cliff_amplitude: 25000
   cliff_frequency: 0.000001
-  ledges_curve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: -1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: -0.6
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: -0.59
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0.62893087
-      outSlope: 0.62893087
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  ledges_frequency: 0.00004
 --- !u!1 &1624550302
 GameObject:
   m_ObjectHideFlags: 0
