@@ -347,7 +347,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7383428779933412929, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: far clip plane
-      value: 10000
+      value: 100000
       objectReference: {fileID: 0}
     - target: {fileID: 7982713228639938607, guid: a5311679b7358cb44ad7ccd3df8219ed, type: 3}
       propertyPath: speed
@@ -796,11 +796,20 @@ MonoBehaviour:
       time: -1
       value: 1
       inSlope: 0
-      outSlope: 0
-      tangentMode: 0
+      outSlope: -17.671082
+      tangentMode: 1
       weightedMode: 0
       inWeight: 0
-      outWeight: 0
+      outWeight: 0.033524778
+    - serializedVersion: 3
+      time: -0.98643094
+      value: 0.8984043
+      inSlope: -0.029694973
+      outSlope: -0.029694973
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.027715927
     - serializedVersion: 3
       time: -0.4033896
       value: -0.51924443
@@ -930,72 +939,18 @@ MonoBehaviour:
       value: 0
       inSlope: 0
       outSlope: 0
-      tangentMode: 0
+      tangentMode: 34
       weightedMode: 0
       inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: -0.5907226
-      value: 0
-      inSlope: -0.0052891034
-      outSlope: -0.0052891034
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
-      time: -0.584175
-      value: 0.75
-      inSlope: -0.0029284232
-      outSlope: -0.0029284232
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: -0.5506939
+      time: 1
       value: 0
       inSlope: 0
       outSlope: 0
-      tangentMode: 0
+      tangentMode: 34
       weightedMode: 0
       inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: -0.45
-      value: -0.0041131973
-      inSlope: -0
-      outSlope: -0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.22303872
-    - serializedVersion: 3
-      time: -0.42
-      value: -0.017113686
-      inSlope: -0.3108422
-      outSlope: -0
-      tangentMode: 1
-      weightedMode: 0
-      inWeight: 1
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 0.33419445
-      value: 0
-      inSlope: -0
-      outSlope: -0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.13409106
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 0.9993597
-      value: 0
-      inSlope: -0
-      outSlope: -0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2

@@ -213,7 +213,10 @@ Material:
     - _CliffMetallic: 0
     - _CliffSmoothness: 0
     - _Cliff_Normal_Strength: 2.25
-    - _Cliff_Scaling: 0.0012
+    - _Cliff_Overlay_Scaling: 11
+    - _Cliff_Overlay_Scaling_2: 0.11
+    - _Cliff_Overlay_Strength: 0.49
+    - _Cliff_Scaling: 7
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
@@ -233,6 +236,7 @@ Material:
     - _Grass_Scale: 50
     - _Grass_Threshold: 1
     - _Metallic: 0
+    - _Noise_Scale: 0.0003
     - _OcclusionStrength: 1
     - _Parallax: 0.005
     - _QueueControl: 0
