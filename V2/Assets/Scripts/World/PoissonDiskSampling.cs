@@ -137,15 +137,17 @@ public class SamplePoint {
         }
     }
 
-    public void placeObject(Chunk chunk) {
+    public GameObject placeObject(Chunk chunk) {
         GameObject o = biome.getStructure(world_point.GetHashCode());
 
-        if (o == null) return;
+        if (o == null) return null;
 
         o = GameObject.Instantiate(o);
         
         o.transform.parent = chunk.gameObject.transform;
 o.transform.position = world_point;
+
+        return o;
     }
     public void placeTestObject(Chunk chunk) {
         GameObject o = WorldProperties.Instance.test_object;

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 
 public class TerrainHandler : MonoBehaviour
@@ -18,19 +19,12 @@ public class TerrainHandler : MonoBehaviour
     public float erosion_frequency = 0.0001f;
     private NoiseMap erosion_map;
 
-    [Header("Peaks-And_Vallys map")]
-    public AnimationCurve pav_curve;
-    public float pav_frequency = 0.00001f;
-    public float pav_amplitude = 1f;
-    private NoiseMap pav_map;
-
-    [Header("[EXPERIMENTAL] Extreme Cliffs")]
-    public AnimationCurve cliff_curve;
-    public float cliff_amplitude = 1f;
-    public float cliff_frequency = 0.00001f;
-    private NoiseMap cliff_map;
-
-
+    [Header("Foliage")]
+    public AnimationCurve foliage_height_curve;
+    public AnimationCurve foliage_curve;
+    public float foliage_frequency;
+    public float foliage_amplitude = 1f;
+    public NoiseMap foliage_map;
 
     void Awake() {
         initialiseScript();
@@ -39,8 +33,7 @@ public class TerrainHandler : MonoBehaviour
     private void Update() {
         this.continentalness_map.setFrequency( continentalness_frequency );
         this.erosion_map.setFrequency(erosion_frequency);
-        this.cliff_map.setFrequency(cliff_frequency);
-        this.pav_map.setFrequency(cliff_frequency);
+        this.foliage_map.setFrequency(foliage_frequency);
     }
     private void initialiseScript() {
         // If there is an instance, and it's not me, delete myself.
@@ -66,21 +59,13 @@ public class TerrainHandler : MonoBehaviour
         this.erosion_map.noise.SetFractalLacunarity(2f);
         this.erosion_map.noise.SetFractalWeightedStrength(.9f);
 
-        this.cliff_map = new NoiseMap(FastNoiseLite.NoiseType.Cellular, 1, cliff_frequency);
-        this.cliff_map.noise.SetCellularReturnType(FastNoiseLite.CellularReturnType.CellValue);
-        this.cliff_map.noise.SetCellularDistanceFunction(FastNoiseLite.CellularDistanceFunction.Hybrid);
-        this.cliff_map.noise.SetDomainWarpType(FastNoiseLite.DomainWarpType.OpenSimplex2);
-        this.cliff_map.noise.SetDomainWarpAmp(80);
-
-        this.pav_map = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, pav_frequency);
-        this.pav_map.noise.SetFractalType(FastNoiseLite.FractalType.PingPong);
-        this.pav_map.noise.SetFractalOctaves(4);
-        this.pav_map.noise.SetFractalGain(.7f);
-        this.pav_map.noise.SetFractalLacunarity(2.5f);
-        this.pav_map.noise.SetFractalWeightedStrength(.3f);
-        this.pav_map.noise.SetFractalPingPongStrength(2f);
-        this.pav_map.noise.SetDomainWarpType(FastNoiseLite.DomainWarpType.OpenSimplex2);
-        this.pav_map.noise.SetDomainWarpAmp(300f);
+        this.foliage_map = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, foliage_frequency);
+        this.foliage_map.setAbsolute(true);
+        this.foliage_map.noise.SetFractalType(FastNoiseLite.FractalType.FBm);
+        this.foliage_map.noise.SetFractalOctaves(5);
+        this.foliage_map.noise.SetFractalGain(.5f);
+        this.foliage_map.noise.SetFractalLacunarity(2f);
+        this.foliage_map.noise.SetFractalWeightedStrength(.1f);
 
         /*
         this.ledges_map = this.continentalness_map;
@@ -92,23 +77,35 @@ public class TerrainHandler : MonoBehaviour
         */
     }
     public float getNoiseAtPosition(float x, float z) {
-        float continental_noise_val = continentalness_map.getNoiseAtPosition(x, z);
-        float continental_curve_val = continentalness_curve.Evaluate(continental_noise_val);
+        float continentalness = GetContinentalnessAtPoint(x, z);
+        float erosion = GetErosionAtPoint(x, z);
 
-        float erosion_noise_val = erosion_map.getNoiseAtPosition(x, z);
-        float erosion_curve_val = erosion_curve.Evaluate(erosion_noise_val);
-
-        float cliff_noise_val = cliff_map.getNoiseAtPosition(x, z);
-        float cliff_curve_val = cliff_curve.Evaluate(cliff_noise_val);
-
-        float pav_noise_val = pav_map.getNoiseAtPosition(x, z);
-        float pav_curve_val = pav_curve.Evaluate(pav_noise_val);
-
-        float val = continental_curve_val * continentalness_amplitude * (erosion_curve_val);
-        val += cliff_curve_val * cliff_amplitude;
-        val += pav_curve_val * pav_amplitude;
+        float val = continentalness * continentalness_amplitude * (erosion);
 
         return val;
     }
-    
+
+    public float GetContinentalnessAtPoint(float x, float z) {
+        float continental_noise_val = continentalness_map.getNoiseAtPosition(x, z);
+        float continental_curve_val = continentalness_curve.Evaluate(continental_noise_val);
+
+        return continental_curve_val;
+    }
+    public float GetErosionAtPoint(float x, float z) {
+        float erosion_noise_val = erosion_map.getNoiseAtPosition(x, z);
+        float erosion_curve_val = erosion_curve.Evaluate(erosion_noise_val);
+
+        return erosion_curve_val;
+    }
+    public float GetFoliageDensityAtPoint(float x, float z) {
+        float continentalness = GetContinentalnessAtPoint(x, z);
+        float erosion = GetErosionAtPoint(x, z);
+
+        float foliage_height_curve_val = foliage_height_curve.Evaluate(continentalness * erosion);
+        float foliage_noise_val = foliage_map.getNoiseAtPosition(x, z);
+        float foliage_curve_val = foliage_curve.Evaluate(foliage_noise_val) * foliage_amplitude;
+
+        return (foliage_height_curve_val - foliage_curve_val) * 100;
+    }
+
 }

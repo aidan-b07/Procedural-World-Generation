@@ -17,6 +17,7 @@ public class WorldRenderer : MonoBehaviour
     // Reference vars
     private PlayerScript player;
     public bool update = false;
+    public bool update_foliage = false;
 
     [HideInInspector]
     public Vector3 _chunk_position;
@@ -58,6 +59,12 @@ public class WorldRenderer : MonoBehaviour
                 c.realtime_reload();
             }
             update = false;
+        }
+        if(update_foliage) {
+            foreach (Chunk c in loaded_chunks.Values) {
+                c.RECALC_STRUCTURES();
+            }
+            update_foliage = false;
         }
     }
 

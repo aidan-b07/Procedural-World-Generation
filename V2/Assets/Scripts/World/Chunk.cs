@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using UnityEngine.UIElements;
 using System.Drawing;
 using Color = UnityEngine.Color;
+using Unity.Mathematics;
 
 public class Chunk : MonoBehaviour {
     public ChunkData data;
@@ -22,6 +23,7 @@ public class Chunk : MonoBehaviour {
     private string prodominantBiome;
 
     private List<NoiseMap> structureNoise;
+    private List<GameObject> structures;
 
     public void InitialiseScript(Vector3 offset, int lod, WorldRenderer renderer) {
         data = new ChunkData(offset, lod);
@@ -48,7 +50,7 @@ public class Chunk : MonoBehaviour {
         await applyMesh();
 
         data.isLoaded = true;
-
+        
         await Task.Run(async () => {
             await loadStructureNoise();
         });
@@ -269,30 +271,8 @@ public class Chunk : MonoBehaviour {
 
         structureNoise.Add(one);
         structureNoise.Add(two);
-    }
-    private async Task loadStructuresV1() {
-        List<Vector2> points = new PoissonDiskSampling(WorldProperties.Instance.CHUNK_POS_OFFSET_CONST, WorldProperties.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()).Sample(data.offset.x, data.offset.y);
 
-
-        List<SamplePoint> samples = new List<SamplePoint>();
-
-        foreach (Vector2 p in points) {
-            Vector3 world_pos = data.offset + new Vector3(p.x, 1000, p.y);
-
-            // Filter out if too close to biome boundary
-            float blend_strength = WorldProperties.Instance.biome_manager.getBlendStrengthAtPoint(world_pos.x, world_pos.z);
-            if (blend_strength < 0.75f) continue;
-            //if (getStructureNoiseAtPoint(world_pos) < 0.5f) continue;
-
-            RaycastHit hit;
-            if (Physics.Raycast(world_pos, Vector3.down, out hit)) {
-                samples.Add(new SamplePoint(hit.point, p, data.biomes, this));
-            }
-        }
-
-        foreach (SamplePoint sample in samples) {
-            sample.placeObject(this);
-        }
+        this.structures = new List<GameObject>();
     }
     private async Task calculateStructurePositionsV2() {
         List<Vector2> points = new PoissonDiskSampling(
@@ -306,18 +286,27 @@ public class Chunk : MonoBehaviour {
         var commands = new NativeArray<RaycastCommand>(points.Count, Allocator.TempJob);
         var results = new NativeArray<RaycastHit>(points.Count, Allocator.TempJob);
 
+        float x = 100f;
+        float y = -1;
+
         await Task.Run(async () => {
             // Fill the raycast command array
             for (int i = 0; i < points.Count; i++) {
-                Vector3 worldPos = data.offset + new Vector3(points[i].x, 1000, points[i].y);
-                float blendStrength = WorldProperties.Instance.biome_manager.getBlendStrengthAtPoint(worldPos.x, worldPos.z);
+                Vector3 worldPos = data.offset + new Vector3(points[i].x, 10000, points[i].y);
 
-                // Filter out points too close to biome boundary
-                if (blendStrength >= 0.75f) {
+                float foliage_density = TerrainHandler.Instance.GetFoliageDensityAtPoint(worldPos.x, worldPos.z);
+                float chance = Mathf.Abs(worldPos.GetHashCode() % 100);
+
+                if (foliage_density > y) y = foliage_density;
+                if (foliage_density < x) x = foliage_density;
+
+                if (chance < foliage_density) {
                     commands[i] = new RaycastCommand(worldPos, Vector3.down, QueryParameters.Default);
                 }
             }
         });
+
+        Debug.Log("Highest: " + y + "\nLowest" + x);
 
         // Schedule the raycast job
         JobHandle handle = RaycastCommand.ScheduleBatch(commands, results, 1, default(JobHandle));
@@ -337,45 +326,20 @@ public class Chunk : MonoBehaviour {
 
         data.structures = samples;
     }
-    private async Task calculateStructurePositions() {
-        List<Vector2> points = new PoissonDiskSampling(
-            WorldProperties.Instance.CHUNK_POS_OFFSET_CONST,
-            WorldProperties.Instance.biome_manager.getBiomeFromName(prodominantBiome).getStructureRadius()
-        ).Sample(data.offset.x, data.offset.y);
-
-        List<SamplePoint> validPoints = new List<SamplePoint>();
-
-        float lengthRecip = 1f / (float)WorldProperties.Instance.CHUNK_POS_OFFSET_CONST;
-
-        foreach (Vector2 p in points) {
-            Vector3 worldPos = data.offset + new Vector3(p.x, 0, p.y);
-
-            // Filter out if too close to biome boundary
-            float blendStrength = WorldProperties.Instance.biome_manager.getBlendStrengthAtPoint(worldPos.x, worldPos.z);
-            if (blendStrength < 0.75f) continue;
-
-            int vertexX = Mathf.RoundToInt(p.x * lengthRecip);
-            int vertexZ = Mathf.RoundToInt(p.y * lengthRecip);
-
-            // Calculate the index of the vertex in the vertices array
-            int vertexIndex = vertexZ * WorldProperties.Instance.chunk_vertex_length + vertexX;
-
-            // Retrieve the y-coordinate from the corresponding vertex in the vertices array
-            float yPos = data.vertices[vertexIndex].y;
-
-            // Update the y-coordinate of the world position
-            worldPos.y = yPos;
-
-            validPoints.Add(new SamplePoint(worldPos, p, data.biomes, this));
-        }
-
-        data.structures = validPoints;
-    }
     private async Task loadStructures() {
         foreach (SamplePoint sample in data.structures) {
-
-            sample.placeObject(this);
+            structures.Add(sample.placeObject(this));
         }
+    }
+    public async void RECALC_STRUCTURES() {
+        foreach(GameObject o in structures) {
+            Destroy(o);
+        }
+
+        structures.Clear();
+
+        await calculateStructurePositionsV2();
+        await loadStructures();
     }
     #endregion
 
