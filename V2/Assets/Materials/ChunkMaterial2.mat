@@ -100,6 +100,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Grass_Detail_Map:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Grass_Normal:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -212,6 +216,8 @@ Material:
     - _ClearCoatSmoothness: 0
     - _CliffMetallic: 0
     - _CliffSmoothness: 0
+    - _Cliff_Detail_Scale: 0
+    - _Cliff_Detail_Strength: 0
     - _Cliff_Normal_Strength: 2.25
     - _Cliff_Overlay_Scaling: 11
     - _Cliff_Overlay_Scaling_2: 0.11
@@ -232,11 +238,14 @@ Material:
     - _GrassMetallic: 0
     - _GrassSmoothness: 0
     - _Grass_Height_Blend: 1
-    - _Grass_Normal_Strength: 1
-    - _Grass_Scale: 50
+    - _Grass_Normal_Strength: 0
+    - _Grass_Overlay_Scale: 19
+    - _Grass_Overlay_Scale_x2: 23
+    - _Grass_Overlay_Strength: 0.55
+    - _Grass_Scale: 53
     - _Grass_Threshold: 1
     - _Metallic: 0
-    - _Noise_Scale: 0.0003
+    - _Noise_Scale: 0.0001
     - _OcclusionStrength: 1
     - _Parallax: 0.005
     - _QueueControl: 0
@@ -255,6 +264,8 @@ Material:
     - _SmoothnessTextureChannel: 0
     - _SnowMetallic: 0
     - _SnowSmoothness: 0
+    - _Snow_Detail_Scale: 0
+    - _Snow_Detail_Strength: 0
     - _Snow_Normal_Strength: 1
     - _Snow_Scale: 1
     - _SpecularHighlights: 1
