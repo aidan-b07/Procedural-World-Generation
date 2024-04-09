@@ -54,7 +54,7 @@ public class LakeBiome : Biome
     public override Color32 getIdColour() {
         return Color.blue;
     }
-    public override GameObject getStructure(int hash) {
+    public override GameObject getStructure(int hash, StructureSize size) {
         return null;
     }
     public override float getStructureRadius() {

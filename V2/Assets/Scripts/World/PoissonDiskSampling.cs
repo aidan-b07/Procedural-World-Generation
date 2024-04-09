@@ -122,10 +122,12 @@ public class SamplePoint {
     public Vector3 world_point;
     Vector2 point;
     Biome biome;
+    StructureSize size;
 
-    public SamplePoint(Vector3 world_point, Vector2 point, Biome[,] biomes, Chunk chunk) {
+    public SamplePoint(Vector3 world_point, Vector2 point, Biome[,] biomes, Chunk chunk, StructureSize size) {
         this.world_point = world_point;
         this.point = point;
+        this.size = size;
         calculateClosestBiome(biomes, chunk);
     }
 
@@ -138,7 +140,7 @@ public class SamplePoint {
     }
 
     public GameObject placeObject(Chunk chunk) {
-        GameObject o = biome.getStructure(world_point.GetHashCode());
+        GameObject o = biome.getStructure(world_point.GetHashCode(), size);
 
         if (o == null) return null;
 
@@ -159,4 +161,8 @@ o.transform.position = world_point;
         o.transform.parent = chunk.gameObject.transform;
         o.transform.position = world_point;
     }
+}
+
+public enum StructureSize {
+    LARGE, MEDIUM, SMALL
 }

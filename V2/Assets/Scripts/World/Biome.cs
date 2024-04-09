@@ -8,7 +8,7 @@ public abstract class Biome
     public abstract void loadNoise();
     public abstract float calculateNoiseAtPoint(float x, float z);
     public abstract Color32 getIdColour();
-    public abstract GameObject getStructure(int hash);
+    public abstract GameObject getStructure(int hash, StructureSize size);
     public GameObject[] loadStructures(string path) {
         Object[] s = Resources.LoadAll(path, typeof(GameObject));
 

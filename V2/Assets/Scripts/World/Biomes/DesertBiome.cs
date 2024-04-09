@@ -62,7 +62,7 @@ public class DesertBiome : Biome
     public override Color32 getIdColour() {
         return sand_color_1;
     }
-    public override GameObject getStructure(int hash) {
+    public override GameObject getStructure(int hash, StructureSize size) {
         return structures[PseudoRandom.Instance.Generate((uint) hash, (uint) hash) % (structures.Length - 1)];
     }
     public override float getStructureRadius() {

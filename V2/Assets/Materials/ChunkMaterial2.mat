@@ -49,7 +49,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - Texture2D_CD87CE9A:
-        m_Texture: {fileID: 2800000, guid: 72f2605242623db42827c3d3ad498c9f, type: 3}
+        m_Texture: {fileID: 2800000, guid: a8a762927243c3845931262919bc6a6d, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - Texture2D_DB27CB7D:
@@ -109,7 +109,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Grass_Normal_Map:
-        m_Texture: {fileID: 2800000, guid: 8bc29d595bb54e24caf102388e200680, type: 3}
+        m_Texture: {fileID: 2800000, guid: f4f47f08b8c8beb419a8536bd8d1fae9, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
@@ -203,10 +203,10 @@ Material:
     m_Ints: []
     m_Floats:
     - Vector1_4C3F5EE4: 10000
-    - Vector1_5857EFB5: -195.9
-    - Vector1_65D18AD4: 3872
+    - Vector1_5857EFB5: 4602
+    - Vector1_65D18AD4: 6991
     - Vector1_6F228B9F: -302.57
-    - Vector1_A956083A: 7295
+    - Vector1_A956083A: 10000
     - _AlphaClip: 0
     - _AlphaToMask: 0
     - _Blend: 0
@@ -238,7 +238,7 @@ Material:
     - _GrassMetallic: 0
     - _GrassSmoothness: 0
     - _Grass_Height_Blend: 1
-    - _Grass_Normal_Strength: 0
+    - _Grass_Normal_Strength: 0.75
     - _Grass_Overlay_Scale: 19
     - _Grass_Overlay_Scale_x2: 23
     - _Grass_Overlay_Strength: 0.55
@@ -282,5 +282,8 @@ Material:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _Grass_Overlay_Scale: {r: 19, g: 23, b: 0, a: 0}
+    - _Grass_Scale: {r: 53, g: 19, b: 23, a: 0}
+    - _Grass_Scale_1: {r: 53, g: 19, b: 23, a: 0}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

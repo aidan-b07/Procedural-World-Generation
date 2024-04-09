@@ -22,8 +22,8 @@ public class Chunk : MonoBehaviour {
     private Material biomeMaterial = null;
     private string prodominantBiome;
 
-    private List<NoiseMap> structureNoise;
-    private List<GameObject> structures;
+
+    private List<GameObject> structures = new List<GameObject>();
 
     public void InitialiseScript(Vector3 offset, int lod, WorldRenderer renderer) {
         data = new ChunkData(offset, lod);
@@ -50,15 +50,14 @@ public class Chunk : MonoBehaviour {
         await applyMesh();
 
         data.isLoaded = true;
-        
-        await Task.Run(async () => {
-            await loadStructureNoise();
-        });
 
-        await calculateStructurePositionsV2();
-
+        /*
+        // Foliage
+        await calculateStructurePositionsV2(500f, StructureSize.LARGE);
+        await calculateStructurePositionsV2(200f, StructureSize.MEDIUM);
+        await calculateStructurePositionsV2(50f, StructureSize.SMALL);
         await loadStructures();
-        
+        */
         TimeLogger.Instance.grass_chunk_batch.printMessage();
         TimeLogger.Instance.grass_chunk_hits.printMessage();
         TimeLogger.Instance.grass_chunk_points.printMessage();
@@ -260,24 +259,10 @@ public class Chunk : MonoBehaviour {
     #endregion
 
     #region Structures
-    private async Task loadStructureNoise() {
-        structureNoise = new List<NoiseMap>();
-
-        NoiseMap one = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, 0.0005f);
-        one.setAbsolute(true);
-
-        NoiseMap two = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, 0.001f);
-        two.setAbsolute(true);
-
-        structureNoise.Add(one);
-        structureNoise.Add(two);
-
-        this.structures = new List<GameObject>();
-    }
-    private async Task calculateStructurePositionsV2() {
+    private async Task calculateStructurePositionsV2(float radius, StructureSize size) {
         List<Vector2> points = new PoissonDiskSampling(
             WorldProperties.Instance.CHUNK_POS_OFFSET_CONST,
-            500f
+            radius
         ).Sample(data.offset.x, data.offset.y);
 
         List<SamplePoint> samples = new List<SamplePoint>();
@@ -316,7 +301,7 @@ public class Chunk : MonoBehaviour {
         for (int i = 0; i < results.Length; i++) {
             if (results[i].collider != null) {
                 Vector2 point = points[i];
-                samples.Add(new SamplePoint(results[i].point, point, data.biomes, this));
+                samples.Add(new SamplePoint(results[i].point, point, data.biomes, this, size));
             }
         }
 
@@ -324,7 +309,7 @@ public class Chunk : MonoBehaviour {
         commands.Dispose();
         results.Dispose();
 
-        data.structures = samples;
+        data.structures.AddRange(samples);
     }
     private async Task loadStructures() {
         foreach (SamplePoint sample in data.structures) {
@@ -338,7 +323,7 @@ public class Chunk : MonoBehaviour {
 
         structures.Clear();
 
-        await calculateStructurePositionsV2();
+        await calculateStructurePositionsV2(500f, StructureSize.LARGE);
         await loadStructures();
     }
     #endregion

@@ -11,7 +11,9 @@ public class TerrainHandler : MonoBehaviour
     public AnimationCurve continentalness_curve;
     public float continentalness_amplitude = 1f;
     public float continentalness_frequency = 0.0001f;
-    private NoiseMap continentalness_map;
+    public float domain_warp_amp = 100f; // TEMP
+    public float domain_warp_freq = 0.1f; // Temp
+    private List<NoiseMap> continentalness_maps;
 
     [Header("Erosion")]
     public AnimationCurve erosion_curve;
@@ -30,8 +32,15 @@ public class TerrainHandler : MonoBehaviour
         initialiseScript();
         loadNoiseMaps();
     }
+
     private void Update() {
-        this.continentalness_map.setFrequency( continentalness_frequency );
+        //this.continentalness_map.setFrequency( continentalness_frequency );
+        foreach(NoiseMap map in continentalness_maps) {
+            map.setFrequency(continentalness_frequency);
+            map.noise.SetDomainWarpAmp(domain_warp_amp);
+            map.noise.SetDomainWarpFrequency(domain_warp_freq);
+        }
+
         this.erosion_map.setFrequency(erosion_frequency);
         this.foliage_map.setFrequency(foliage_frequency);
     }
@@ -45,14 +54,46 @@ public class TerrainHandler : MonoBehaviour
         }
     }
     private void loadNoiseMaps() {
-        this.continentalness_map = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, continentalness_frequency);
-        this.continentalness_map.noise.SetFractalType(FastNoiseLite.FractalType.FBm);
-        this.continentalness_map.noise.SetFractalOctaves(5);
-        this.continentalness_map.noise.SetFractalGain(.5f);
-        this.continentalness_map.noise.SetFractalLacunarity(2f);
-        this.continentalness_map.noise.SetFractalWeightedStrength(0);
+        this.continentalness_maps = new List<NoiseMap>();
+
+        NoiseMap continentalness_map_1 = new NoiseMap(FastNoiseLite.NoiseType.OpenSimplex2, 1, continentalness_frequency);
+        continentalness_map_1.noise.SetSeed(1);
+        continentalness_map_1.noise.SetFractalType(FastNoiseLite.FractalType.FBm);
+        continentalness_map_1.noise.SetFractalOctaves(10);
+        continentalness_map_1.noise.SetFractalGain(.5f);
+        continentalness_map_1.noise.SetFractalLacunarity(1.2f);
+        continentalness_map_1.noise.SetFractalWeightedStrength(-1.5f);
+        continentalness_map_1.noise.SetDomainWarpType(FastNoiseLite.DomainWarpType.OpenSimplex2);
+        continentalness_map_1.noise.SetDomainWarpFrequency(domain_warp_freq);
+        continentalness_map_1.noise.SetDomainWarpAmp(domain_warp_amp);
+
+        NoiseMap continentalness_map_2 = new NoiseMap(FastNoiseLite.NoiseType.OpenSimplex2, 0.01f, continentalness_frequency * 10f);
+        continentalness_map_2.noise.SetSeed(1);
+        continentalness_map_2.noise.SetFractalType(FastNoiseLite.FractalType.FBm);
+        continentalness_map_2.noise.SetFractalOctaves(10);
+        continentalness_map_2.noise.SetFractalGain(.5f);
+        continentalness_map_2.noise.SetFractalLacunarity(1.2f);
+        continentalness_map_2.noise.SetFractalWeightedStrength(-1.5f);
+        continentalness_map_2.noise.SetDomainWarpType(FastNoiseLite.DomainWarpType.OpenSimplex2);
+        continentalness_map_2.noise.SetDomainWarpFrequency(domain_warp_freq * 10f);
+        continentalness_map_2.noise.SetDomainWarpAmp(100);
+
+        /*
+        NoiseMap continentalness_map_2 = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, continentalness_frequency);
+        continentalness_map_2.noise.SetSeed(Random.RandomRange(0, 999999999));
+        continentalness_map_2.noise.SetFractalType(FastNoiseLite.FractalType.FBm);
+        continentalness_map_2.noise.SetFractalOctaves(5);
+        continentalness_map_2.noise.SetFractalGain(.5f);
+        continentalness_map_2.noise.SetFractalLacunarity(2f);
+        continentalness_map_2.noise.SetFractalWeightedStrength(0);
+        */
+
+        this.continentalness_maps.Add(continentalness_map_1);
+        this.continentalness_maps.Add(continentalness_map_2);
+
 
         this.erosion_map = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, erosion_frequency);
+        this.erosion_map.noise.SetSeed(Random.RandomRange(0, 99999999));
         this.erosion_map.noise.SetFractalType(FastNoiseLite.FractalType.FBm);
         this.erosion_map.noise.SetFractalOctaves(5);
         this.erosion_map.noise.SetFractalGain(.7f);
@@ -78,7 +119,7 @@ public class TerrainHandler : MonoBehaviour
     }
     public float getNoiseAtPosition(float x, float z) {
         float continentalness = GetContinentalnessAtPoint(x, z);
-        float erosion = GetErosionAtPoint(x, z);
+        float erosion = 1f;// GetErosionAtPoint(x, z);
 
         float val = continentalness * continentalness_amplitude * (erosion);
 
@@ -86,7 +127,14 @@ public class TerrainHandler : MonoBehaviour
     }
 
     public float GetContinentalnessAtPoint(float x, float z) {
-        float continental_noise_val = continentalness_map.getNoiseAtPosition(x, z);
+        float continental_noise_val = 0;
+        
+        foreach(NoiseMap map in continentalness_maps) {
+            continental_noise_val += map.getNoiseAtPosition(x, z);
+        };
+
+        //continental_noise_val /= continentalness_maps.Count;
+
         float continental_curve_val = continentalness_curve.Evaluate(continental_noise_val);
 
         return continental_curve_val;
@@ -108,4 +156,13 @@ public class TerrainHandler : MonoBehaviour
         return (foliage_height_curve_val - foliage_curve_val) * 100;
     }
 
+    /*
+      - 0% DEEP OCEAN
+      - 35% OCEAN
+      - 40-50% SAND BANK
+      - 55% PLAINS
+    75% MOUNTAIN
+    95% SNOW
+
+    */
 }

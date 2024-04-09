@@ -135,6 +135,8 @@ public class FastNoiseLite {
     /// </remarks>
     public void SetFrequency(float frequency) { mFrequency = frequency; }
 
+    public void SetDomainWarpFrequency(float frequency) { domainWarpFrequency = frequency; }
+
     /// <summary>
     /// Sets noise algorithm used for GetNoise(...)
     /// </summary>

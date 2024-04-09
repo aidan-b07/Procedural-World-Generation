@@ -41,7 +41,7 @@ public class JungleBiome : Biome
     public override float getStructureRadius() {
         return 400;
     }
-    public override GameObject getStructure(int hash) {
+    public override GameObject getStructure(int hash, StructureSize size) {
         return structures[PseudoRandom.Instance.Generate((uint)hash, (uint)hash) % (structures.Length - 1)];
     }
 }

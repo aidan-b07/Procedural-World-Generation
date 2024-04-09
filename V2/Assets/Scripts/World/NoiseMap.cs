@@ -26,7 +26,9 @@ public class NoiseMap {
         this.amplitude_multiplier = amplitude_multiplier;
     }
 
+
     public float getNoiseAtPosition(float x, float z) {
+        noise.DomainWarp(ref x, ref z);
         float value = noise.GetNoise(x, z);
 
         if (absolute) value = (value + 1) * 0.5f;

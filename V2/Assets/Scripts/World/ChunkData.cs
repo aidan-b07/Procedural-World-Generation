@@ -19,7 +19,7 @@ public class ChunkData
     // Structures + foliage
     public List<List<Matrix4x4>> grass_batches;   // Stores the positions for grass
     public GrassChunk[,] grass_chunks;
-    public List<SamplePoint> structures;
+    public List<SamplePoint> structures = new List<SamplePoint>();
 
     // Texture variables
     public Dictionary<string, Color[]> texture_data;
