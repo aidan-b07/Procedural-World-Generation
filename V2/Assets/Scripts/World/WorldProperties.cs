@@ -16,8 +16,10 @@ public class WorldProperties
     public int chunk_vertex_length = 64;                // Number of vertices along one length of a chunk
     public int chunk_vertex_count;                      // Total number of vertices in one chunk
     public int chunk_triangle_count;                    // Total number of triangles in one chunk
+    public int[] triangles;
     public int chunk_step_size = 10;                    // The amount of world space between vertices
     public int chunk_grass_subdivisions_length = 10;    // The amount of subdivisions per length of a chunk
+    public bool load_colliders = true;
     [HideInInspector] public int chunk_grass_subdivision_offset;          // The offset per division
     [HideInInspector] public int CHUNK_POS_OFFSET_CONST;                  // CONST * OFFSET = WORLDPOS
     [HideInInspector] public int CHUNK_POS_OFFSET_CONST_ABS;              // 
@@ -48,6 +50,8 @@ public class WorldProperties
 
         chunk_grass_subdivision_offset = CHUNK_POS_OFFSET_CONST / chunk_grass_subdivisions_length;
 
+        calculateTriangles();
+
         // Load TimeLogger class for debugging
         new TimeLogger();
 
@@ -57,6 +61,39 @@ public class WorldProperties
 
         biome_manager = new BiomeManager();
         //loadMap();
+    }
+
+    private void calculateTriangles() {
+        int[] triangles = new int[chunk_triangle_count];
+
+        int count = 0;
+
+        for (int i = 0; i < chunk_vertex_length - 1; i++) {
+            for (int j = 0; j < chunk_vertex_length - 1; j++) {
+                int baseIndex = j + i * chunk_vertex_length;
+
+                /*  
+                 *  1/3--------4
+                 *   | \__     |
+                 *   |    \__  |
+                 *   |       \ |
+                 *   0--------2/5
+                 *  
+                 */
+
+                triangles[count] = baseIndex;
+                triangles[count + 1] = triangles[count + 3] = baseIndex + 1;
+                triangles[count + 2] = triangles[count + 5] = baseIndex + chunk_vertex_length;
+
+                // triangles[count + 3] = baseIndex + 1;
+                triangles[count + 4] = baseIndex + 1 + chunk_vertex_length;
+                // triangles[count + 5] = baseIndex + WorldGenerator.Instance.chunk_vertex_length;
+
+                count += 6;
+            }
+        }
+
+        this.triangles = triangles;
     }
 
     private void initialiseScript() {

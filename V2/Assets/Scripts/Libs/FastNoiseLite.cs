@@ -657,6 +657,7 @@ public class FastNoiseLite {
 
     // Generic noise gen
 
+
     private float GenNoiseSingle(int seed, FNLfloat x, FNLfloat y) {
         switch (mNoiseType) {
             case NoiseType.OpenSimplex2:

@@ -33,23 +33,29 @@ public class Chunk : MonoBehaviour {
 
     #region Chunk Loading
     public async void run_async() {
-            await calculateVertices();
+        await calculateVerticesParallel();
 
-        await Task.Run(async () => {
-            await calculateTriangles();
-        });
+        await Task.Yield();
 
         await Task.Run(async () => {
             await calculateUv();
         });
 
+        await Task.Yield();
+
         await Task.Run(async () => {
             await calculateNormals();
         });
 
+        await Task.Yield();
+
         await applyMesh();
 
         data.isLoaded = true;
+
+        TimeLogger.Instance.vertexTimer.printMessage();
+        TimeLogger.Instance.uvTimer.printMessage();
+        TimeLogger.Instance.meshApplyTimer.printMessage();
 
         /*
         // Foliage
@@ -58,11 +64,12 @@ public class Chunk : MonoBehaviour {
         await calculateStructurePositionsV2(50f, StructureSize.SMALL);
         await loadStructures();
         */
+        /*
         TimeLogger.Instance.grass_chunk_batch.printMessage();
         TimeLogger.Instance.grass_chunk_hits.printMessage();
         TimeLogger.Instance.grass_chunk_points.printMessage();
         TimeLogger.Instance.grass_chunk_valid.printMessage();
-        
+        */
     }
     public async void calculate_grass_async() {
         await calculateGrassChunks();
@@ -71,94 +78,16 @@ public class Chunk : MonoBehaviour {
     #endregion
 
     #region Chunk Calculations
-    private async Task calculateVertices() {
+    private async Task calculateVerticesParallel() {
         #region TimeLog
         TimeLogger.Instance.vertexTimer.startTimer();
         #endregion
 
-        Vector3[] vertices = new Vector3[WorldProperties.Instance.chunk_vertex_count];
-        data.local_noise = new float[WorldProperties.Instance.chunk_vertex_length, WorldProperties.Instance.chunk_vertex_length];
-        data.biomes = new Biome[WorldProperties.Instance.chunk_vertex_length, WorldProperties.Instance.chunk_vertex_length];
-
-        int count = 0;
-
-        for (int i = 0; i < WorldProperties.Instance.chunk_vertex_length; i++) {
-            for (int j = 0; j < WorldProperties.Instance.chunk_vertex_length; j++) {
-                // The local x + z positions of the vertex
-                float x = i * WorldProperties.Instance.chunk_step_size;
-                float z = j * WorldProperties.Instance.chunk_step_size;
-
-                // The global x + z positions of the vertex
-                float x_global = x + data.offset.x;
-                float z_global = z + data.offset.z;
-
-                // Local y position
-                float y = TerrainHandler.Instance.getNoiseAtPosition(x_global, z_global);
-
-                // Get biome at position + apply noise
-                Biome biome = WorldProperties.Instance.biome_manager.getBiomeAtPoint(x_global, z_global);
-                //float biome_noise = biome.calculateNoiseAtPoint(x_global, z_global);
-                //y += biome_noise;
-
-                // Save useful data
-                //data.local_noise[i, j] = biome_noise;
-                data.biomes[i, j] = biome;
-
-
-                // Local position of vertex
-                Vector3 position = new Vector3(x, y, z);
-
-                // Apply vertex
-                vertices[count] = position;
-
-                count++;
-            }
-        }
-
+        Vector3[] vertices = TerrainHandler.Instance.GetChunkVertices(data.offset);
         data.vertices = vertices;
 
         #region TimeLog
         TimeLogger.Instance.vertexTimer.stopTimer();
-        #endregion
-    }
-    private async Task calculateTriangles() {
-        #region TimeLog
-        TimeLogger.Instance.triangleTimer.startTimer();
-        #endregion
-
-        int[] triangles = new int[WorldProperties.Instance.chunk_triangle_count];
-
-        int count = 0;
-
-        for (int i = 0; i < WorldProperties.Instance.chunk_vertex_length - 1; i++) {
-            for (int j = 0; j < WorldProperties.Instance.chunk_vertex_length - 1; j++) {
-                int baseIndex = j + i * WorldProperties.Instance.chunk_vertex_length;
-
-                /*  
-                 *  1/3--------4
-                 *   | \__     |
-                 *   |    \__  |
-                 *   |       \ |
-                 *   0--------2/5
-                 *  
-                 */
-
-                triangles[count] = baseIndex;
-                triangles[count + 1] = triangles[count + 3] = baseIndex + 1;
-                triangles[count + 2] = triangles[count + 5] = baseIndex + WorldProperties.Instance.chunk_vertex_length;
-
-                // triangles[count + 3] = baseIndex + 1;
-                triangles[count + 4] = baseIndex + 1 + WorldProperties.Instance.chunk_vertex_length;
-                // triangles[count + 5] = baseIndex + WorldGenerator.Instance.chunk_vertex_length;
-
-                count += 6;
-            }
-        }
-
-        data.triangles = triangles;
-
-        #region TimeLog
-        TimeLogger.Instance.triangleTimer.stopTimer();
         #endregion
     }
 
@@ -183,47 +112,55 @@ public class Chunk : MonoBehaviour {
         #endregion
     }
     private async Task applyMesh() {
-        meshFilter.mesh.vertices = data.vertices;
+        #region TimeLog
+        TimeLogger.Instance.meshApplyTimer.startTimer();
+        #endregion
+
+        meshFilter.mesh.vertices = data.vertices; 
         meshFilter.mesh.triangles = data.triangles;
         meshFilter.mesh.uv = data.uv;
+        meshFilter.mesh.normals = data.normals;
+
+        if (WorldProperties.Instance.load_colliders)
+        {
+            meshCollider.enabled = true;
+            meshCollider.convex = false;
+            meshCollider.sharedMesh = meshFilter.sharedMesh;
+            meshCollider.sharedMesh.RecalculateNormals();
+            meshCollider.sharedMesh.RecalculateBounds();
+        }
+        else
+        {
+            meshCollider.enabled = false;
+        }
+
+        #region TimeLog
+        TimeLogger.Instance.meshApplyTimer.stopTimer();
+        #endregion
+    }
+    #endregion
+
+
+    #region RealTime
+    public async void realtime_reload() {
+
+        await calculateVerticesParallel();
+
+        await Task.Yield();
+
+        await calculateNormals();
+
+        await Task.Yield();
+
+        meshFilter.mesh.vertices = data.vertices;
         meshFilter.mesh.normals = data.normals;
 
         meshCollider.convex = false;
         meshCollider.sharedMesh = meshFilter.sharedMesh;
         meshCollider.sharedMesh.RecalculateNormals();
-        //meshCollider.sharedMesh.RecalculateBounds();
-
+        meshCollider.sharedMesh.RecalculateBounds();
     }
     #endregion
-
-    #region Get Biome Count
-    private void CountBiomesInRow(int row, Dictionary<string, int> count) {
-        for (int i = 0; i < WorldProperties.Instance.chunk_vertex_length; i++) {
-            IncrementBiomeCount(data.biomes[i, row], count);
-        }
-    }
-    private void CountBiomesInColumn(int column, Dictionary<string, int> count) {
-        for (int j = 1; j < WorldProperties.Instance.chunk_vertex_length - 1; j++) {
-            IncrementBiomeCount(data.biomes[column, j], count);
-        }
-    }
-    private void IncrementBiomeCount(Biome biome, Dictionary<string, int> count) {
-        string biomeName = biome.getName();
-        count.TryGetValue(biomeName, out int currentCount);
-        count[biomeName] = currentCount + 1;
-    }
-    #endregion
-
-    #region RealTime
-    public async void realtime_reload() {
-
-        await calculateVertices();
-
-            meshFilter.mesh.vertices = data.vertices;
-            meshCollider.sharedMesh = meshFilter.sharedMesh;
-            meshCollider.sharedMesh.RecalculateNormals();
-    }
-        #endregion
 
     #region class utils
     private async Task calculateNormals() {

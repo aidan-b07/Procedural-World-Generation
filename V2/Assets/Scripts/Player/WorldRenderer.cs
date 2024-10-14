@@ -18,6 +18,7 @@ public class WorldRenderer : MonoBehaviour
     private PlayerScript player;
     public bool update = false;
     public bool update_foliage = false;
+    public bool update_image_map = false;
 
     [HideInInspector]
     public Vector3 _chunk_position;
@@ -36,6 +37,8 @@ public class WorldRenderer : MonoBehaviour
         updateChunksRealtime();
     }
 
+    // <summary>
+    // Initial loading of chunks. All runs at once to ensure they run before the player loads in
     private void loadChunks() {
         for (int i = -WorldProperties.Instance.map_size - 1; i <= WorldProperties.Instance.map_size; i++) {
             for (int j = -WorldProperties.Instance.map_size - 1; j <= WorldProperties.Instance.map_size; j++) {
@@ -50,14 +53,11 @@ public class WorldRenderer : MonoBehaviour
                 }
             }
         }
-
     }
 
     private void updateChunksRealtime() {
         if (update) {
-            foreach (Chunk c in loaded_chunks.Values) {
-                c.realtime_reload();
-            }
+            StartCoroutine(UpdateChunksRealtimeStaggered());
             update = false;
         }
         if(update_foliage) {
@@ -66,8 +66,24 @@ public class WorldRenderer : MonoBehaviour
             }
             update_foliage = false;
         }
+
+        if (update_image_map)
+        {
+            TerrainHandler.Instance.LoadImageMap();
+            update_image_map = false;
+        }
     }
 
+    private IEnumerator UpdateChunksRealtimeStaggered() {
+        foreach (Chunk c in loaded_chunks.Values) {
+            c.realtime_reload();
+            yield return null;
+        }
+    }
+
+    // <summary>
+    // Checks for chunk position changes
+    // Loads any new chunks and unloads any old chunks
     private void updateChunks() {
         Vector3 chunk_position = floorToChunkPosition();
 
@@ -102,12 +118,6 @@ public class WorldRenderer : MonoBehaviour
         float x = Mathf.FloorToInt((transform.position.x - chunk_pos.x) / WorldProperties.Instance.chunk_grass_subdivision_offset) * WorldProperties.Instance.chunk_grass_subdivision_offset + chunk_pos.x;
         float z = Mathf.FloorToInt((transform.position.z - chunk_pos.z) / WorldProperties.Instance.chunk_grass_subdivision_offset) * WorldProperties.Instance.chunk_grass_subdivision_offset + chunk_pos.z;
         return new Vector3(x, 0, z);
-    }
-    #endregion
-
-    #region API
-    public List<Chunk> getLoadedChunksInRadius(int radius) {
-        return null;
     }
     #endregion
 }

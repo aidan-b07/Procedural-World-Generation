@@ -1,7 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
+using Application = UnityEngine.Device.Application;
 
 public class TerrainHandler : MonoBehaviour
 {
@@ -9,11 +11,35 @@ public class TerrainHandler : MonoBehaviour
 
     [Header("Continentalness")]
     public AnimationCurve continentalness_curve;
+    
+    /*
+        A constant that will be multiplied with the noise
+        Defines how much of an overall effect the map will have on the terrain
+    */
     public float continentalness_amplitude = 1f;
+    
+    /*
+     * The frequency of the map
+     * Lower frequencies result in a larger area being effected by one "node"
+     */
     public float continentalness_frequency = 0.0001f;
+    
+    /*
+     * The amplitude of the domain warp
+     * Essentially defines how "bumpy" the terrain will be
+     */
     public float domain_warp_amp = 100f; // TEMP
+    
+    /*
+     * Defines the frequency of the bumps
+     * Higher frequencies will result in tighter packed bumps
+     */
     public float domain_warp_freq = 0.1f; // Temp
-    private List<NoiseMap> continentalness_maps;
+    public int fractal_octaves = 3;
+    public float fractal_gain = 2f;
+    public float fractal_lacunarity = 1.2f;
+    public float fractal_strength = -1.5f;
+    private NoiseMapParallel continentalness_map;
 
     [Header("Erosion")]
     public AnimationCurve erosion_curve;
@@ -35,11 +61,14 @@ public class TerrainHandler : MonoBehaviour
 
     private void Update() {
         //this.continentalness_map.setFrequency( continentalness_frequency );
-        foreach(NoiseMap map in continentalness_maps) {
-            map.setFrequency(continentalness_frequency);
-            map.noise.SetDomainWarpAmp(domain_warp_amp);
-            map.noise.SetDomainWarpFrequency(domain_warp_freq);
-        }
+        continentalness_map.setFrequency(continentalness_frequency);
+        continentalness_map.noise.SetDomainWarpAmp(domain_warp_amp);
+        continentalness_map.noise.SetDomainWarpFrequency(domain_warp_freq);
+        continentalness_map.noise.SetFractalOctaves(fractal_octaves);
+        continentalness_map.noise.SetFractalGain(fractal_gain);
+        continentalness_map.noise.SetFractalLacunarity(fractal_lacunarity);
+        continentalness_map.noise.SetFractalWeightedStrength(fractal_strength);
+        continentalness_map.noise.SetPostAmplitude(continentalness_amplitude);
 
         this.erosion_map.setFrequency(erosion_frequency);
         this.foliage_map.setFrequency(foliage_frequency);
@@ -54,42 +83,17 @@ public class TerrainHandler : MonoBehaviour
         }
     }
     private void loadNoiseMaps() {
-        this.continentalness_maps = new List<NoiseMap>();
+        this.continentalness_map = new NoiseMapParallel(FastNoiseLiteParallel.NoiseType.OpenSimplex2, 1, continentalness_frequency);
+        this.continentalness_map.noise.SetSeed(Random.RandomRange(0, 999999999));
+        this.continentalness_map.noise.SetFractalType(FastNoiseLiteParallel.FractalType.FBm);
+        this.continentalness_map.noise.SetFractalOctaves(3);
+        this.continentalness_map.noise.SetFractalGain(2f);
+        this.continentalness_map.noise.SetFractalLacunarity(1.2f);
+        this.continentalness_map.noise.SetFractalWeightedStrength(-1.5f);
+        this.continentalness_map.noise.SetDomainWarpType(FastNoiseLiteParallel.DomainWarpType.OpenSimplex2);
+        this.continentalness_map.noise.SetDomainWarpAmp(100);
+        this.continentalness_map.noise.SetPostAmplitude(continentalness_amplitude);
 
-        NoiseMap continentalness_map_1 = new NoiseMap(FastNoiseLite.NoiseType.OpenSimplex2, 1, continentalness_frequency);
-        continentalness_map_1.noise.SetSeed(1);
-        continentalness_map_1.noise.SetFractalType(FastNoiseLite.FractalType.FBm);
-        continentalness_map_1.noise.SetFractalOctaves(10);
-        continentalness_map_1.noise.SetFractalGain(.5f);
-        continentalness_map_1.noise.SetFractalLacunarity(1.2f);
-        continentalness_map_1.noise.SetFractalWeightedStrength(-1.5f);
-        continentalness_map_1.noise.SetDomainWarpType(FastNoiseLite.DomainWarpType.OpenSimplex2);
-        continentalness_map_1.noise.SetDomainWarpFrequency(domain_warp_freq);
-        continentalness_map_1.noise.SetDomainWarpAmp(domain_warp_amp);
-
-        NoiseMap continentalness_map_2 = new NoiseMap(FastNoiseLite.NoiseType.OpenSimplex2, 0.01f, continentalness_frequency * 10f);
-        continentalness_map_2.noise.SetSeed(1);
-        continentalness_map_2.noise.SetFractalType(FastNoiseLite.FractalType.FBm);
-        continentalness_map_2.noise.SetFractalOctaves(10);
-        continentalness_map_2.noise.SetFractalGain(.5f);
-        continentalness_map_2.noise.SetFractalLacunarity(1.2f);
-        continentalness_map_2.noise.SetFractalWeightedStrength(-1.5f);
-        continentalness_map_2.noise.SetDomainWarpType(FastNoiseLite.DomainWarpType.OpenSimplex2);
-        continentalness_map_2.noise.SetDomainWarpFrequency(domain_warp_freq * 10f);
-        continentalness_map_2.noise.SetDomainWarpAmp(100);
-
-        /*
-        NoiseMap continentalness_map_2 = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, continentalness_frequency);
-        continentalness_map_2.noise.SetSeed(Random.RandomRange(0, 999999999));
-        continentalness_map_2.noise.SetFractalType(FastNoiseLite.FractalType.FBm);
-        continentalness_map_2.noise.SetFractalOctaves(5);
-        continentalness_map_2.noise.SetFractalGain(.5f);
-        continentalness_map_2.noise.SetFractalLacunarity(2f);
-        continentalness_map_2.noise.SetFractalWeightedStrength(0);
-        */
-
-        this.continentalness_maps.Add(continentalness_map_1);
-        this.continentalness_maps.Add(continentalness_map_2);
 
 
         this.erosion_map = new NoiseMap(FastNoiseLite.NoiseType.Perlin, 1, erosion_frequency);
@@ -126,14 +130,46 @@ public class TerrainHandler : MonoBehaviour
         return val;
     }
 
-    public float GetContinentalnessAtPoint(float x, float z) {
-        float continental_noise_val = 0;
-        
-        foreach(NoiseMap map in continentalness_maps) {
-            continental_noise_val += map.getNoiseAtPosition(x, z);
-        };
+    public Vector3[] GetChunkVertices(Vector3 chunk_offset) {
+        Vector3[] vertices = this.continentalness_map.noise.GenerateChunkPoints(chunk_offset);
 
-        //continental_noise_val /= continentalness_maps.Count;
+        for(int i = 0; i < vertices.Length; i++) {
+            vertices[i].y = continentalness_curve.Evaluate(vertices[i].y) * continentalness_amplitude;
+        }
+
+        return vertices;
+    }
+
+    public void LoadImageMap()
+    {
+        int length = WorldProperties.Instance.chunk_vertex_length * WorldProperties.Instance.map_size;
+        Texture2D texture = new Texture2D(length, length);
+
+        for (int i = 0; i < WorldProperties.Instance.map_size; i++)
+        {
+            for (int j = 0; j <= WorldProperties.Instance.map_size; j++)
+            {
+                Vector3 offset = new Vector3(i * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST, 0,
+                    j * WorldProperties.Instance.CHUNK_POS_OFFSET_CONST);
+                Vector3[] points = GetChunkVertices(offset);
+
+                for (int k = 0; k < points.Length; k++)
+                {
+                    texture.SetPixel(i * WorldProperties.Instance.chunk_vertex_length + k / WorldProperties.Instance.chunk_vertex_length,
+                        j * WorldProperties.Instance.chunk_vertex_length + k % WorldProperties.Instance.chunk_vertex_length,
+                        Color.Lerp(Color.black, Color.white, points[k].y));
+                }
+            }
+        }
+        
+        texture.Apply();
+        byte[] bytes = texture.EncodeToPNG();
+        var dirPath = Path.Combine(Application.dataPath, "image.png");
+        File.WriteAllBytes(dirPath, bytes);
+    }
+
+    public float GetContinentalnessAtPoint(float x, float z) {
+        float continental_noise_val = 0;// this.continentalness_map.getNoiseAtPosition(x, z);
 
         float continental_curve_val = continentalness_curve.Evaluate(continental_noise_val);
 

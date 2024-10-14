@@ -203,9 +203,9 @@ Material:
     m_Ints: []
     m_Floats:
     - Vector1_4C3F5EE4: 10000
-    - Vector1_5857EFB5: 4602
-    - Vector1_65D18AD4: 6991
-    - Vector1_6F228B9F: -302.57
+    - Vector1_5857EFB5: 450
+    - Vector1_65D18AD4: 7847
+    - Vector1_6F228B9F: 250
     - Vector1_A956083A: 10000
     - _AlphaClip: 0
     - _AlphaToMask: 0

@@ -14,6 +14,7 @@ public class TimeLogger : MonoBehaviour
     public Timer textureTimer;
     public Timer textureTimer_calculation;
     public Timer textureTimer_data;
+    public Timer meshApplyTimer;
     public Timer blendNoiseTimer;
     public Timer blendNoiseTimer_iteration;
     public Timer blendNoiseTimer_biome;
@@ -52,6 +53,7 @@ public class TimeLogger : MonoBehaviour
         chunkTimer = new Timer("Chunk");
         grassChunkTimer = new Timer("Grass Chunk");
         normalCalcTimer = new Timer("Normal Calculation");
+        meshApplyTimer = new Timer("Mesh Apply");
 
         grass_chunk_valid = new Timer("GC - Validate");
         grass_chunk_batch = new Timer("GC - Batch");

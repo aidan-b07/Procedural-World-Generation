@@ -29,6 +29,7 @@ public class ChunkData
     public ChunkData(Vector3 offset, int lod) {
         this.offset = offset;
         this.lod = lod;
+        this.triangles = WorldProperties.Instance.triangles;
     }
     public Vector3 getVertexAtLocalPoint(int i, int j) {
         return vertices[i * WorldProperties.Instance.chunk_vertex_length + j];
