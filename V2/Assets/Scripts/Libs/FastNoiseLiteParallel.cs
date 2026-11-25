@@ -338,7 +338,7 @@ public class FastNoiseLiteParallel : MonoBehaviour
         noise_data[7] = 0; // Currently unused as domain warp switching is not implemented
         noise_data[8] = mDomainWarpAmp; //
         noise_data[9] = domainWarpFrequency; //
-        noise_data[10] = amplitude;
+        //noise_data[10] = amplitude;
 
         chunk_data[0] = offset.x;
         chunk_data[1] = offset.z;
@@ -479,7 +479,7 @@ public class FastNoiseLiteParallel : MonoBehaviour
         private float GetNoise(float x, float y) {
             TransformNoiseCoordinate(ref x, ref y);
 
-            return GenFractalFBm(x, y) * noise_data[10];
+            return GenFractalFBm(x, y);
 
             /*
             switch (noise_data[2]) {

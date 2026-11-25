@@ -863,7 +863,7 @@ MonoBehaviour:
   triangles: 
   chunk_step_size: 50
   chunk_grass_subdivisions_length: 10
-  load_colliders: 1
+  load_colliders: 0
   chunk_grass_subdivision_offset: 0
   CHUNK_POS_OFFSET_CONST: 0
   CHUNK_POS_OFFSET_CONST_ABS: 0

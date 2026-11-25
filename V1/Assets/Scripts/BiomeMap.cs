@@ -15,21 +15,39 @@ public class BiomeMap : MonoBehaviour
     private FastNoiseLite strength_noise;
     private FastNoiseLite.NoiseType type = FastNoiseLite.NoiseType.Cellular;
     private int noise_size;
-    private float frequency = 0.001f;
-    private float amplitude = 1f;
+    private float frequency = 0.0005f;
+    private float amplitude = 0f;
 
     private WorldGeneration worldGen_script;
 
+    /////// GENERATION ///////
+
     public BiomeMap(WorldGeneration worldGen_script) {
         this.worldGen_script = worldGen_script;
-        generate_map();
+
+        // Generates the value map (defines which biome is in which region)
+        generate_biome_value_map();
+
+        // Generates the strength map (defines the blend between biomes)
+        generate_biome_strength_map();
+
+        // Load biomes
+        //worldGen_script.biomes.Add(new Plains_Biome(worldGen_script));
+        //worldGen_script.biomes.Add(new Mountains_Biome(worldGen_script));
+        worldGen_script.biomes.Add(new Desert_Biome(worldGen_script));
+                //biomes.Add(new Ocean_Biome(this));
+        //worldGen_script.biomes.Add(new Wasteland_Biome(worldGen_script));
+
+        // Generates the world texture for biomes
+        //generateTexture();
     }
 
-    public void generate_map() {
+    public void generate_biome_value_map() {
+        // Generate noise
         this.biome_noise = new FastNoiseLite();
         biome_noise.SetNoiseType(type);
         biome_noise.SetSeed(UnityEngine.Random.Range(1, 100000000));
-        biome_noise.SetFrequency(this.frequency);
+        biome_noise.SetFrequency(this.frequency / worldGen_script.lod);
 
         biome_noise.SetCellularDistanceFunction(FastNoiseLite.CellularDistanceFunction.Hybrid);
         biome_noise.SetCellularJitter(1f);
@@ -38,41 +56,68 @@ public class BiomeMap : MonoBehaviour
         biome_noise.SetFractalType(FastNoiseLite.FractalType.DomainWarpIndependent);
         biome_noise.SetCellularReturnType(FastNoiseLite.CellularReturnType.CellValue);
 
+        // Set map size of noise
+        noise_size = worldGen_script.map_size * WorldGeneration.chunk_vertex_length;
 
-        noise_size = worldGen_script.map_size * worldGen_script.chunk_size + 1;
+        
 
-        biome_map = new float[noise_size + 1, noise_size + 1];
-        strength_map = new float[noise_size + 1, noise_size + 1];
+        // PRIMITIVE - Setting values to map
+        /*
+
+           biome_map = new float[noise_size, noise_size];
 
         for (int x = 0; x < noise_size; x++) {
             for (int y = 0; y < noise_size; y++) {
                 float val = biome_noise.GetNoise(x, y);
 
                 biome_map[x, y] = val;
-                //Biome biome = getBiomeAtPoint(x, y);
-                //biome_map.Add(new float[,] { { x, y } }, new Dictionary<Biome, float>() { { biome, 1f } });
             }
         }
-
-        //blend(this.noise);
-        blendv2(this.biome_noise);
-        //generateTexture();
+        */
     }
+    private void generate_biome_strength_map() {
+        FastNoiseLite edge_map = this.biome_noise;
+        edge_map.SetCellularReturnType(FastNoiseLite.CellularReturnType.Distance2Sub);
+        this.strength_noise = edge_map;
 
-    private void blendv2(FastNoiseLite noise) {
-        FastNoiseLite edge_map = noise;
-        noise.SetCellularReturnType(FastNoiseLite.CellularReturnType.Distance2Sub);
+        // PRIMITIVE - Setting values to map
+        /*
+         
+strength_map = new float[noise_size, noise_size];
 
         for (int x = 0; x < noise_size; x++) {
             for (int y = 0; y < noise_size; y++) {
-                float val = noise.GetNoise(x, y);
+                float val = edge_map.GetNoise(x, y);
 
                 strength_map[x, y] = val;
             }
         }
+        */
     }
-    public Biome getBiomeAtPoint(int x, int z) {
-        float val = this.biome_map[x, z];
+    public void generateTexture() {
+            Texture2D texture = new Texture2D(noise_size, noise_size);
+
+            for(int x = 0; x < noise_size; x++) {
+                for(int z = 0; z < noise_size; z++) {
+                    texture.SetPixel(x, z, getBiomeAtPoint(x, z).getIdColour());
+                }
+            }
+            texture.Apply();
+
+            Debug.Log("TEXTURE APPLIED");
+
+            System.IO.File.WriteAllBytes(Application.dataPath + "/Image.png", texture.EncodeToPNG());
+
+            //worldGen_script.gameObject.GetComponent<MeshRenderer>().material.mainTexture = (texture);
+        }
+
+    //////// REFERENCES /////////
+    
+    public Biome getBiomeAtPoint(float x, float z) {
+        int x_pos = (int)(x * worldGen_script.lod);
+        int z_pos = (int)(z * worldGen_script.lod);
+
+        float val = biome_noise.GetNoise(x, z);//this.biome_map[x_pos, z_pos];
 
         int count = 0;
         while (true) {
@@ -81,43 +126,36 @@ public class BiomeMap : MonoBehaviour
             }
             count++;
         }
+    }
+    public Biome getBiomeFromIndex(int x, int z) {
+        float val = biome_noise.GetNoise(x, z);//this.biome_map[x, z];
 
-        if(val < -.66f) {
-            return worldGen_script.biomes.ElementAt(0);
-        } else if (val >= -0.66f && val < 0.33f) {
-            return worldGen_script.biomes.ElementAt(1);
-        } else {
-            return worldGen_script.biomes.ElementAt(2);
+        int count = 0;
+        while (true) {
+            if (val < (2f * (1f + count) / worldGen_script.biomes.Count) - 1f) {
+                return worldGen_script.biomes.ElementAt(count);
+            }
+            count++;
         }
     }
     public Biome getBiomeAtPoint(Vector2 point) {
-        return getBiomeAtPoint((int) point.x, (int) point.y);
+        return getBiomeAtPoint(point.x, point.y);
     }
-    public float getStrengthAtPoint(int x, int z) {
-        float val = this.strength_map[x, z];
-        val = (val + 1);
+    
+
+    public float getStrengthAtPoint(float x, float z) {
+        float val = strength_noise.GetNoise(x, z); //this.strength_map[(int)(x * worldGen_script.lod), (int)(z * worldGen_script.lod)];
+
+        if (val > -0.5f) return 1f;
+
+        return Mathf.Abs((val + 1) / 0.5f);
+
+
+
+        val = (val + 1) / 2;
         return val;
     }
-
-    public void setDomainWarp(FastNoiseLite.DomainWarpType domain_type, float amplitude) {
-        biome_noise.SetDomainWarpType(domain_type);
-        biome_noise.SetDomainWarpAmp(amplitude);
-    }
-
-    public void generateTexture() {
-        Texture2D texture = new Texture2D(noise_size + 1, noise_size + 1);
-
-        for(int x = 0; x < noise_size; x++) {
-            for(int z = 0; z < noise_size; z++) {
-                texture.SetPixel(x, z, getBiomeAtPoint(x, z).getIdColour());
-            }
-        }
-        texture.Apply();
-
-        Debug.Log("TEXTURE APPLIED");
-
-        System.IO.File.WriteAllBytes(Application.dataPath + "/Image.png", texture.EncodeToPNG());
-
-        //worldGen_script.gameObject.GetComponent<MeshRenderer>().material.mainTexture = (texture);
+    public float[,] getStrengthMap() {
+        return this.strength_map;
     }
 }

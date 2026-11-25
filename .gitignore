@@ -1,0 +1,38 @@
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+*.csproj
+*.sln
+*.unityproj
+*.suo
+*.user
+*.pidb
+*.booproj
+sysinfo.txt
+crashlytics-build.properties
+
+# Editors and other version control
+.idea/
+.vs/
+.vscode/
+.plastic/
+ignore.conf
+
+# Blender backups
+*.blend1
+
+# Generated debug maps
+V1/Assets/Image*.png
+V2/Assets/image.png
+V2/Assets/world_map.png
+
+# Secrets
+.env
+*.keystore
+*.pfx
