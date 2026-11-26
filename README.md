@@ -126,16 +126,25 @@ The screenshots above use newer terrain settings than the ones saved in this rep
 
 ### Missing assets
 
-Some materials, models and water come from packs and textures that can't be redistributed here, so a fresh clone won't look exactly like the screenshots:
+Some third-party art can't be redistributed here, so a fresh clone won't look exactly like the screenshots. This is what each version actually uses:
 
-- Low Poly Tree Pack (Broken Vector)
-- Free Low Poly Desert Pack
-- Stylized foliages pack
-- Tree Pack Vol. 1
-- Tree9
-- URP Tree Collection Pack
-- Yughues Free Bushes 2018
-- Stylized Water Shader
-- Ground, rock, sand, grass and snow textures
+**V2's scene**
+
+- Terrain textures for grass, sand, rock, cliffs and snow
+- Water textures
+- A stylised water shader, with foam and normal textures from the Stylized Water Shader pack
+
+**V2's biome objects**, loaded by code but switched off in the current scene
+
+- Free Low Poly Desert Pack, for the desert
+- URP Tree Collection Pack, for plains and jungle trees
+- Stylized foliages pack, for bushes, ferns and grass clumps
+
+**V1**
+
+- A grass texture
+- Low Poly Tree Pack (Broken Vector), for plains trees, which are switched off in V1's code
+
+Without them, the terrain and water show as plain or pink materials, and the biome objects are missing. The terrain itself still generates.
 
 The grass models are `.blend` files, so Unity needs [Blender](https://www.blender.org/) installed to import them.
